@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CYBER SLIPSTREAM 3D</title>
+  <title>CYBER SLIPSTREAM 3D — v2</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
@@ -35,6 +34,24 @@
     }
     .label { font-size: 11px; letter-spacing: 2px; color: #7dd3fc; text-transform: uppercase; }
     .value { font-size: 28px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    #boss-alert {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 0, 60, 0.18);
+      border: 1px solid #ff0044;
+      color: #ff4d79;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      z-index: 11;
+    }
     #combo-banner {
       position: fixed;
       top: 24%;
@@ -49,13 +66,14 @@
       transition: transform 0.12s ease-out, opacity 0.25s ease-out;
       pointer-events: none;
       z-index: 12;
+      text-align: center;
     }
     #overdrive-bar-wrap {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      width: 320px;
+      width: 340px;
       text-align: center;
       pointer-events: none;
       z-index: 10;
@@ -88,7 +106,7 @@
       padding: 20px;
     }
     h1 {
-      font-size: clamp(36px, 6vw, 64px);
+      font-size: clamp(34px, 6vw, 62px);
       font-weight: 900;
       letter-spacing: 4px;
       background: linear-gradient(90deg, #00f3ff, #ff007f);
@@ -96,7 +114,19 @@
       -webkit-text-fill-color: transparent;
       margin-bottom: 10px;
     }
-    .sub { color: #cbd5e1; max-width: 480px; line-height: 1.5; margin-bottom: 24px; font-size: 15px; }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 255, 157, 0.15);
+      border: 1px solid #00ff9d;
+      color: #00ff9d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .sub { color: #cbd5e1; max-width: 520px; line-height: 1.55; margin-bottom: 24px; font-size: 15px; }
     .keys {
       display: flex;
       gap: 12px;
@@ -146,17 +176,19 @@
     </div>
   </div>
 
+  <div id="boss-alert">⚠ DREADNOUGHT LOCK-ON: DODGE TELEGRAPHED LANES ⚠</div>
   <div id="combo-banner">NEAR MISS! +250</div>
 
   <div id="overdrive-bar-wrap">
-    <div class="label" id="od-label">SLIPSTREAM OVERDRIVE (GRAZE BLOCKS TO CHARGE)</div>
+    <div class="label" id="od-label">GRAZE BLOCKS OR HIT GREEN GATES FOR OVERDRIVE</div>
     <div id="overdrive-track"><div id="overdrive-fill"></div></div>
   </div>
 
   <div id="overlay">
+    <div class="badge">V2 — ENERGY GATES + DREADNOUGHT LASERS</div>
     <h1 id="title">CYBER SLIPSTREAM 3D</h1>
     <p class="sub" id="desc">
-      Weave through incoming neon monoliths at hyperspeed. <b>Graze close</b> to obstacles without hitting them to stack combos and trigger <b>OVERDRIVE</b>!
+      Graze monoliths for combos, thread through <b>Green Energy Gates (+1.0x)</b>, and dodge <b>Dreadnought Laser Telegraphs</b> once the boss locks on!
     </p>
     <div id="final-stats"></div>
     <div class="keys">
@@ -164,7 +196,7 @@
       <div class="key"><b>SPACE / W / ↑</b> Hop</div>
       <div class="key"><b>R</b> Instant Retry</div>
     </div>
-    <button id="start-btn">LAUNCH RUN</button>
+    <button id="start-btn">LAUNCH V2 RUN</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -175,13 +207,13 @@
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
-    function playTone(freq, type = 'sawtooth', duration = 0.14, gainVal = 0.12) {
+    function playTone(freq, type = 'sawtooth', duration = 0.14, gainVal = 0.12, endMult = 1.35) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq * endMult), audioCtx.currentTime + duration);
       gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
@@ -190,25 +222,14 @@
       osc.stop(audioCtx.currentTime + duration);
     }
     function playCrash() {
-      if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(140, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + 0.45);
-      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.45);
+      playTone(140, 'sawtooth', 0.45, 0.28, 0.2);
     }
 
     // --- THREE.JS SCENE SETUP ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050510, 0.016);
+    scene.fog = new THREE.FogExp2(0x050510, 0.015);
 
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 160);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 180);
     camera.position.set(0, 3.6, 8.5);
     camera.lookAt(0, 1.2, -15);
 
@@ -218,13 +239,15 @@
     document.body.appendChild(renderer.domElement);
 
     // Lights
-    scene.add(new THREE.AmbientLight(0x4060ff, 1.1));
+    scene.add(new THREE.AmbientLight(0x4060ff, 1.15));
     const dirLight = new THREE.DirectionalLight(0x00f3ff, 1.5);
     dirLight.position.set(5, 12, 8);
     scene.add(dirLight);
 
     // Track & Scrolling Neon Grid
     const TRACK_WIDTH = 14;
+    const LANES = [-4.8, -2.4, 0, 2.4, 4.8];
+
     const floorGeo = new THREE.PlaneGeometry(TRACK_WIDTH, 220, 14, 44);
     const floorMat = new THREE.MeshBasicMaterial({
       color: 0x00f3ff,
@@ -254,11 +277,39 @@
     rightRail.position.set(TRACK_WIDTH / 2, 0.3, -90);
     scene.add(leftRail, rightRail);
 
-    // Player Craft (Sleek Cyber Dart)
+    // --- HORIZON CYBER-DREADNOUGHT BOSS ---
+    const boss = new THREE.Group();
+    const bossCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(4.5, 1),
+      new THREE.MeshStandardMaterial({
+        color: 0x1a0515,
+        emissive: 0xff0044,
+        emissiveIntensity: 0.85,
+        wireframe: false,
+        metalness: 0.9,
+        roughness: 0.2
+      })
+    );
+    const bossRing = new THREE.Mesh(
+      new THREE.TorusGeometry(6.5, 0.28, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff0044 })
+    );
+    boss.add(bossCore, bossRing);
+    boss.position.set(0, 14, -125);
+    boss.visible = false;
+    scene.add(boss);
+
+    // Player Craft
     const player = new THREE.Group();
     const hull = new THREE.Mesh(
       new THREE.ConeGeometry(0.65, 2.2, 4),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x00f3ff, emissiveIntensity: 0.5, metalness: 0.8, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0x00f3ff,
+        emissiveIntensity: 0.5,
+        metalness: 0.8,
+        roughness: 0.2
+      })
     );
     hull.rotation.x = -Math.PI / 2;
     hull.rotation.y = Math.PI / 4;
@@ -278,9 +329,10 @@
     let score = 0;
     let bestScore = Number(localStorage.getItem('cyber_slipstream_best') || 0);
     let multiplier = 1.0;
-    let overdrive = 0; // 0 to 100
+    let overdrive = 0;
     let isOverdrive = false;
-    let speed = 38;
+    let speed = 40;
+    let gateBoostTimer = 0;
     let playerX = 0;
     let playerVelX = 0;
     let playerY = 0.65;
@@ -288,7 +340,13 @@
     let isGrounded = true;
     let shakeTime = 0;
     let spawnTimer = 0;
+    let gateTimer = 3.2;
+    let bossActive = false;
+    let bossAttackTimer = 4.0;
+
     const obstacles = [];
+    const energyGates = [];
+    const laserStrikes = [];
     const keys = {};
 
     document.getElementById('best').textContent = Math.floor(bestScore);
@@ -307,7 +365,6 @@
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-    // Touch / Click support for mobile testing
     window.addEventListener('touchstart', (e) => {
       if (!isPlaying) return;
       const touchX = e.touches[0].clientX;
@@ -335,9 +392,8 @@
     }
 
     function spawnObstacle() {
-      const lanes = [-4.8, -2.4, 0, 2.4, 4.8];
-      const count = speed > 55 ? (Math.random() < 0.55 ? 2 : 3) : (Math.random() < 0.6 ? 1 : 2);
-      const chosen = lanes.sort(() => Math.random() - 0.5).slice(0, count);
+      const count = speed > 56 ? (Math.random() < 0.55 ? 2 : 3) : (Math.random() < 0.6 ? 1 : 2);
+      const chosen = [...LANES].sort(() => Math.random() - 0.5).slice(0, count);
 
       chosen.forEach((xPos) => {
         const isLowBarrier = Math.random() < 0.25;
@@ -357,6 +413,74 @@
       });
     }
 
+    function spawnEnergyGate() {
+      const laneX = LANES[Math.floor(Math.random() * LANES.length)];
+      const gateGroup = new THREE.Group();
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.35, 0.14, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0x00ff9d })
+      );
+      const coreField = new THREE.Mesh(
+        new THREE.CircleGeometry(1.25, 24),
+        new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+      );
+      gateGroup.add(ring, coreField);
+      gateGroup.position.set(laneX, 1.45, -140);
+      scene.add(gateGroup);
+      energyGates.push({ group: gateGroup, ring, collected: false });
+    }
+
+    function spawnBossTelegraph() {
+      // Pick 2 lanes to telegraph with warning strips before firing
+      const targetLanes = [...LANES].sort(() => Math.random() - 0.5).slice(0, 2);
+      playTone(190, 'sawtooth', 0.35, 0.12, 1.5);
+
+      targetLanes.forEach((laneX) => {
+        const telegraphMat = new THREE.MeshBasicMaterial({
+          color: 0xff0044,
+          transparent: true,
+          opacity: 0.32
+        });
+        const telegraphMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 160), telegraphMat);
+        telegraphMesh.rotation.x = -Math.PI / 2;
+        telegraphMesh.position.set(laneX, 0.04, -70);
+        scene.add(telegraphMesh);
+
+        const beamMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.0
+        });
+        const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 160, 12), beamMat);
+        beamMesh.rotation.x = Math.PI / 2;
+        beamMesh.position.set(laneX, 0.9, -70);
+        beamMesh.visible = false;
+        scene.add(beamMesh);
+
+        laserStrikes.push({
+          x: laneX,
+          telegraphMesh,
+          beamMesh,
+          timer: 1.35, // 1.35s warning before firing
+          fireDuration: 0.45,
+          firing: false
+        });
+      });
+    }
+
+    function clearEntities() {
+      obstacles.forEach(o => scene.remove(o.mesh));
+      obstacles.length = 0;
+      energyGates.forEach(g => scene.remove(g.group));
+      energyGates.length = 0;
+      laserStrikes.forEach(l => {
+        scene.remove(l.telegraphMesh);
+        scene.remove(l.beamMesh);
+      });
+      laserStrikes.length = 0;
+    }
+
     function startGame() {
       initAudio();
       isPlaying = true;
@@ -365,16 +489,20 @@
       overdrive = 0;
       isOverdrive = false;
       speed = 40;
+      gateBoostTimer = 0;
       playerX = 0;
       playerVelX = 0;
       playerY = 0.65;
       playerVelY = 0;
       isGrounded = true;
       spawnTimer = 0;
+      gateTimer = 2.8;
+      bossActive = false;
+      bossAttackTimer = 3.5;
+      boss.visible = false;
+      document.getElementById('boss-alert').style.opacity = '0';
 
-      obstacles.forEach(o => scene.remove(o.mesh));
-      obstacles.length = 0;
-
+      clearEntities();
       document.getElementById('overlay').style.display = 'none';
       playTone(440, 'sine', 0.2, 0.15);
     }
@@ -407,14 +535,36 @@
       lastTime = now;
 
       if (isPlaying) {
-        // Difficulty ramp
+        // Difficulty ramp + Gate Boost
         speed += dt * 1.15;
-        const activeSpeed = isOverdrive ? speed * 1.38 : speed;
+        if (gateBoostTimer > 0) gateBoostTimer -= dt;
+        const activeSpeed = speed * (isOverdrive ? 1.38 : 1.0) * (gateBoostTimer > 0 ? 1.18 : 1.0);
 
         // Score tick
         score += activeSpeed * dt * multiplier * (isOverdrive ? 2 : 1);
         document.getElementById('score').textContent = Math.floor(score);
         document.getElementById('mult').textContent = multiplier.toFixed(1) + 'x';
+
+        // Activate Dreadnought Boss at 2,500 score
+        if (!bossActive && score >= 2500) {
+          bossActive = true;
+          boss.visible = true;
+          document.getElementById('boss-alert').style.opacity = '1';
+          showBanner('⚠ DREADNOUGHT LOCK-ON!', '#ff0044');
+          playTone(110, 'sawtooth', 0.5, 0.2, 0.7);
+        }
+
+        if (bossActive) {
+          bossCore.rotation.y += dt * 1.1;
+          bossRing.rotation.z -= dt * 1.8;
+          boss.position.x = Math.sin(now * 0.0012) * 4.5;
+
+          bossAttackTimer -= dt;
+          if (bossAttackTimer <= 0) {
+            spawnBossTelegraph();
+            bossAttackTimer = Math.max(2.6, 4.8 - (speed - 40) * 0.03);
+          }
+        }
 
         // Overdrive drain / state
         if (isOverdrive) {
@@ -423,23 +573,23 @@
             overdrive = 0;
             isOverdrive = false;
             hull.material.emissive.setHex(0x00f3ff);
-            document.getElementById('od-label').textContent = 'SLIPSTREAM OVERDRIVE (GRAZE BLOCKS TO CHARGE)';
+            document.getElementById('od-label').textContent = 'GRAZE BLOCKS OR HIT GREEN GATES FOR OVERDRIVE';
           }
         }
         document.getElementById('overdrive-fill').style.width = `${overdrive}%`;
 
         // Dynamic FOV Warp
-        const targetFov = 68 + Math.min((activeSpeed - 40) * 0.45, 24) + (isOverdrive ? 8 : 0);
+        const targetFov = 68 + Math.min((activeSpeed - 40) * 0.45, 24) + (isOverdrive ? 8 : 0) + (gateBoostTimer > 0 ? 5 : 0);
         camera.fov += (targetFov - camera.fov) * 6 * dt;
         camera.updateProjectionMatrix();
 
-        // Horizontal Steering (Responsive snappiness)
+        // Horizontal Steering
         const moveLeft = keys['ArrowLeft'] || keys['KeyA'];
         const moveRight = keys['ArrowRight'] || keys['KeyD'];
         const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
 
         playerVelX += steerInput * 75 * dt;
-        playerVelX *= Math.pow(0.0015, dt); // Crisp damping
+        playerVelX *= Math.pow(0.0015, dt);
         playerX += playerVelX * dt;
 
         const maxBound = TRACK_WIDTH / 2 - 0.85;
@@ -466,11 +616,95 @@
         floorGrid.position.z += activeSpeed * dt;
         if (floorGrid.position.z > -70) floorGrid.position.z = -90;
 
-        // Spawn obstacles
+        // Spawn obstacles & Energy Gates
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnObstacle();
           spawnTimer = Math.max(0.36, 1.05 - (speed - 40) * 0.012);
+        }
+
+        gateTimer -= dt;
+        if (gateTimer <= 0) {
+          spawnEnergyGate();
+          gateTimer = 4.2 + Math.random() * 2.0;
+        }
+
+        // Update Energy Gates
+        for (let i = energyGates.length - 1; i >= 0; i--) {
+          const gate = energyGates[i];
+          gate.group.position.z += activeSpeed * dt;
+          gate.ring.rotation.z += dt * 3.5;
+
+          const dx = Math.abs(player.position.x - gate.group.position.x);
+          const dz = Math.abs(player.position.z - gate.group.position.z);
+
+          if (!gate.collected && dz < 1.35 && dx < 1.45) {
+            gate.collected = true;
+            multiplier = Math.min(multiplier + 1.0, 12.0);
+            gateBoostTimer = 1.6;
+            const bonus = Math.floor(300 * multiplier);
+            score += bonus;
+            shakeTime = 0.1;
+            playTone(580, 'triangle', 0.22, 0.18, 1.6);
+
+            if (!isOverdrive) {
+              overdrive = Math.min(overdrive + 15, 100);
+              if (overdrive >= 100) {
+                isOverdrive = true;
+                hull.material.emissive.setHex(0xffe600);
+                document.getElementById('od-label').textContent = '⚡ OVERDRIVE ACTIVE — SMASH EVERYTHING! ⚡';
+                showBanner('OVERDRIVE UNLEASHED!', '#ffe600');
+              } else {
+                showBanner(`ENERGY GATE! +1.0x (${multiplier.toFixed(1)}x)`, '#00ff9d');
+              }
+            } else {
+              showBanner(`GATE SURGE! +${bonus}`, '#00ff9d');
+            }
+
+            scene.remove(gate.group);
+            energyGates.splice(i, 1);
+            continue;
+          }
+
+          if (gate.group.position.z > 14) {
+            scene.remove(gate.group);
+            energyGates.splice(i, 1);
+          }
+        }
+
+        // Update Boss Laser Telegraphs
+        for (let i = laserStrikes.length - 1; i >= 0; i--) {
+          const strike = laserStrikes[i];
+          if (!strike.firing) {
+            strike.timer -= dt;
+            // Rapid pulse as firing nears
+            strike.telegraphMesh.material.opacity = 0.25 + Math.abs(Math.sin(now * 0.025)) * 0.45;
+            if (strike.timer <= 0) {
+              strike.firing = true;
+              strike.telegraphMesh.visible = false;
+              strike.beamMesh.visible = true;
+              strike.beamMesh.material.opacity = 0.92;
+              strike.beamMesh.material.color.setHex(0xff0055);
+              shakeTime = 0.18;
+              playTone(260, 'sawtooth', 0.3, 0.2, 0.4);
+            }
+          } else {
+            strike.fireDuration -= dt;
+            strike.beamMesh.scale.set(1 + Math.random() * 0.3, 1, 1 + Math.random() * 0.3);
+
+            // Check player hit by active laser beam (unless jumping high or in Overdrive)
+            const dx = Math.abs(player.position.x - strike.x);
+            if (dx < 0.95 && player.position.y < 1.85 && !isOverdrive) {
+              gameOver();
+              break;
+            }
+
+            if (strike.fireDuration <= 0) {
+              scene.remove(strike.telegraphMesh);
+              scene.remove(strike.beamMesh);
+              laserStrikes.splice(i, 1);
+            }
+          }
         }
 
         // Update Obstacles + Near-Miss Graze + Collision
@@ -483,10 +717,8 @@
           const hitX = (obs.width * 0.5) + 0.42;
           const hitZ = 1.15;
 
-          // Check direct hit
           if (dz < hitZ && dx < hitX && (player.position.y - 0.45) < obs.height) {
             if (isOverdrive) {
-              // Smash right through in Overdrive!
               scene.remove(obs.mesh);
               obstacles.splice(i, 1);
               score += 300 * multiplier;
@@ -499,10 +731,9 @@
             }
           }
 
-          // Check Near-Miss Graze!
           if (!obs.grazed && obs.mesh.position.z > 0.4 && dz < 2.2 && dx < hitX + 1.15) {
             obs.grazed = true;
-            multiplier = Math.min(multiplier + 0.5, 10.0);
+            multiplier = Math.min(multiplier + 0.5, 12.0);
             const bonus = Math.floor(150 * multiplier);
             score += bonus;
             shakeTime = 0.08;
