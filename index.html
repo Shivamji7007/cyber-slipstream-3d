@@ -14,6 +14,7 @@
     }
     canvas { display: block; }
 
+    /* Minimal Mindful HUD */
     #hud {
       position: fixed;
       top: 20px;
@@ -90,33 +91,7 @@
       color: #fef08a;
     }
 
-    #super-wrap {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 290px;
-      text-align: center;
-      pointer-events: none;
-      z-index: 10;
-      transition: opacity 0.35s ease;
-    }
-    #super-track {
-      width: 100%;
-      height: 11px;
-      background: rgba(15, 23, 42, 0.42);
-      border: 2px solid rgba(255, 255, 255, 0.6);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-    #super-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8, #4ade80);
-      transition: width 0.14s ease-out;
-    }
-
+    /* Gentle Whisper & Pop Banner */
     #pop-banner {
       position: fixed;
       top: 23%;
@@ -197,8 +172,7 @@
     }
     button.play-btn:hover { transform: scale(1.08); }
 
-    body.zen-mode .stat,
-    body.zen-mode #super-wrap {
+    body.zen-mode .stat {
       opacity: 0 !important;
       pointer-events: none !important;
     }
@@ -219,11 +193,6 @@
   </div>
 
   <div id="pop-banner">Take a slow breath...</div>
-
-  <div id="super-wrap">
-    <div class="label" id="super-label" style="text-shadow:0 2px 6px rgba(0,0,0,0.4);">8 STARS = RAINBOW FLIGHT 🌈</div>
-    <div id="super-track"><div id="super-fill"></div></div>
-  </div>
 
   <div id="controls-bar">
     <button class="icon-btn" id="zen-btn" title="Hide numbers [Z]">🧘 Zen</button>
@@ -246,6 +215,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
+    // --- SOOTHING MUSIC-BOX & SINGING-BOWL AUDIO ENGINE ---
     let audioCtx = null;
     let starComboNote = 0;
     let isMuted = false;
@@ -287,11 +257,10 @@
       }
     }
 
-    function playHoopChord() {
-      playWarmNote(523.25, 0.55, 0.09, 'sine');
-      setTimeout(() => playWarmNote(659.25, 0.55, 0.09, 'sine'), 70);
-      setTimeout(() => playWarmNote(783.99, 0.6, 0.09, 'sine'), 140);
-      setTimeout(() => playWarmNote(1046.50, 0.7, 0.11, 'triangle'), 210);
+    function playCalmChord() {
+      playWarmNote(523.25, 0.6, 0.08, 'sine');
+      setTimeout(() => playWarmNote(659.25, 0.6, 0.08, 'sine'), 80);
+      setTimeout(() => playWarmNote(783.99, 0.7, 0.08, 'sine'), 160);
     }
 
     function playSoftJump() {
@@ -315,6 +284,7 @@
       playWarmNote(440.00, 0.75, 0.05, 'triangle');
     }
 
+    // --- 3D MINDFUL MIRROR SKY SCENE ---
     const scene = new THREE.Scene();
     const skyColor = new THREE.Color(0x60a5fa);
     const fogColor = new THREE.Color(0x93c5fd);
@@ -335,6 +305,7 @@
     sunLight.position.set(10, 22, 14);
     scene.add(sunLight);
 
+    // --- 3 WIDE LANES & BREATHING RAILS ---
     const TRACK_WIDTH = 12.6;
     const LANES = [-3.8, 0, 3.8];
 
@@ -366,7 +337,7 @@
     }
 
     const railGeo = new THREE.BoxGeometry(0.3, 0.5, 240);
-    const leftRailMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.2, roughness: 0.3 });
+    const leftRailMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.2, roughness: 0.3 });
     const rightRailMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 0.2, roughness: 0.3 });
     const leftRail = new THREE.Mesh(railGeo, leftRailMat);
     leftRail.position.set(-TRACK_WIDTH / 2, 0.25, -100);
@@ -374,6 +345,7 @@
     rightRail.position.set(TRACK_WIDTH / 2, 0.25, -100);
     scene.add(leftRail, rightRail);
 
+    // Twinkling Sky Stars
     const skyStars = [];
     const skyStarMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0 });
     const skyStarGeo = new THREE.SphereGeometry(0.16, 6, 6);
@@ -388,6 +360,7 @@
       skyStars.push(st);
     }
 
+    // Fluffy Clouds
     const clouds = [];
     const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
     for (let i = 0; i < 28; i++) {
@@ -409,6 +382,7 @@
       clouds.push(cloudGroup);
     }
 
+    // --- FRIENDLY ROCKET SHIP + SOFT PEACE AURA + CALM TRAIL ---
     const player = new THREE.Group();
 
     const rocketBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.2 });
@@ -465,22 +439,23 @@
     groundShadow.position.set(0, 0.01, 0);
     scene.add(groundShadow);
 
-    const RAINBOW_COLORS = [0xf43f5e, 0xfb923c, 0xfacc15, 0x4ade80, 0x38bdf8, 0xa855f7];
-    const TRAIL_LEN = 20;
+    // Soft, Calm Sky-Blue & Gold Light Trail (No flashy rainbow)
+    const TRAIL_LEN = 18;
     const trail = [];
     for (let i = 0; i < TRAIL_LEN; i++) {
       const seg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.36 * (1 - i / TRAIL_LEN), 0.08, 0.46),
+        new THREE.BoxGeometry(0.32 * (1 - i / TRAIL_LEN), 0.06, 0.44),
         new THREE.MeshBasicMaterial({
-          color: RAINBOW_COLORS[i % RAINBOW_COLORS.length],
+          color: i % 2 === 0 ? 0xbae6fd : 0xfef08a,
           transparent: true,
-          opacity: 0.75 * (1 - i / TRAIL_LEN)
+          opacity: 0.55 * (1 - i / TRAIL_LEN)
         })
       );
       seg.position.set(0, 0.65, i * 0.28);
       scene.add(seg);
       trail.push(seg);
     }
+    // 5-Pointed 3D Star Geometry
     function createStarGeometry() {
       const shape = new THREE.Shape();
       const outerR = 0.7;
@@ -506,29 +481,32 @@
     }
     const starMeshGeo = createStarGeometry();
 
+    // Soft Golden & Sky Sparkles
+    const SPARK_COLORS = [0xfef08a, 0xfacc15, 0xbae6fd, 0xffffff];
     const sparks = [];
-    const sparkGeo = new THREE.BoxGeometry(0.17, 0.17, 0.17);
-    function emitConfetti(x, y, z, count = 14, speedMult = 1.0) {
+    const sparkGeo = new THREE.BoxGeometry(0.15, 0.15, 0.15);
+    function emitSparkles(x, y, z, count = 10, speedMult = 0.9) {
       for (let i = 0; i < count; i++) {
-        const colorHex = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
+        const colorHex = SPARK_COLORS[i % SPARK_COLORS.length];
         const mesh = new THREE.Mesh(
           sparkGeo,
-          new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 })
+          new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 })
         );
         mesh.position.set(x, y, z);
         const a = Math.random() * Math.PI * 2;
-        const spd = (4 + Math.random() * 11) * speedMult;
+        const spd = (3.5 + Math.random() * 9) * speedMult;
         sparks.push({
           mesh,
           vx: Math.cos(a) * spd,
-          vy: (3 + Math.random() * 9) * speedMult,
-          vz: Math.sin(a) * spd + 6,
-          life: 0.58
+          vy: (2.5 + Math.random() * 7) * speedMult,
+          vz: Math.sin(a) * spd + 5,
+          life: 0.55
         });
         scene.add(mesh);
       }
     }
 
+    // --- MINDFUL WHISPER LINES ---
     const DISTRACTION_WHISPERS = [
       "Take a slow breath... let thoughts pass.",
       "No rush... just glide gently.",
@@ -544,14 +522,12 @@
       "Nothing to chase... just enjoy the flight."
     ];
 
+    // --- GAME STATE ---
     let isPlaying = false;
     let isPaused = false;
     let isZenMode = false;
     let score = 0;
     let starsCollected = 0;
-    let superCharge = 0;
-    let isSuperStar = false;
-    let superTimer = 0;
 
     let calmStreakTime = 0;
     let calmStage = 'settling';
@@ -565,23 +541,12 @@
     let isGrounded = true;
     let jumpBufferTimer = 0;
     let squashTimer = 0;
-    let barrelRollTimer = 0;
     let spawnTimer = 0;
     let starTimer = 0.4;
-    let hoopTimer = 4.2;
     let camRoll = 0;
 
     const obstacles = [];
     const stars = [];
-    const rainbowHoops = [];
-
-    function updateSuperHUD() {
-      const pct = isSuperStar ? (superTimer / 6.5) * 100 : (superCharge / 8) * 100;
-      document.getElementById('super-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
-      document.getElementById('super-label').textContent = isSuperStar
-        ? '🌈 RAINBOW FLIGHT ACTIVE! 🌈'
-        : `${8 - superCharge} MORE STARS = RAINBOW FLIGHT 🌈`;
-    }
 
     function toggleZen() {
       isZenMode = !isZenMode;
@@ -675,6 +640,7 @@
       }, duration);
     }
 
+    // --- MINDFUL MIRROR WORLD ---
     function updateMindfulMirror(dt, now) {
       calmStreakTime += dt;
 
@@ -714,7 +680,7 @@
           mindPill.style.borderColor = 'rgba(250, 204, 21, 0.95)';
           const line = CALM_AFFIRMATIONS[Math.floor(Math.random() * CALM_AFFIRMATIONS.length)];
           showPop(line, '#fef08a', 2200);
-          playHoopChord();
+          playCalmChord();
         }
         targetSky = 0x1e1b4b;
         targetFog = 0x312e81;
@@ -722,7 +688,7 @@
         targetRoad = 0x0f172a;
         targetCloud = 0xe0e7ff;
         targetStarOpacity = 0.85;
-        targetAuraOpacity = 0.26;
+        targetAuraOpacity = 0.24;
 
         if (calmStreakTime >= nextAffirmationTime) {
           nextAffirmationTime += 25;
@@ -739,9 +705,7 @@
       cloudMat.color.lerp(new THREE.Color(targetCloud), dt * 1.1);
 
       skyStarMat.opacity += (targetStarOpacity - skyStarMat.opacity) * dt * 1.2;
-      if (!isSuperStar) {
-        peaceAuraMat.opacity += (targetAuraOpacity - peaceAuraMat.opacity) * dt * 1.5;
-      }
+      peaceAuraMat.opacity += (targetAuraOpacity - peaceAuraMat.opacity) * dt * 1.5;
 
       const breathWave = 0.5 + 0.5 * Math.sin(now * 0.000785);
       leftRailMat.emissiveIntensity = 0.15 + breathWave * 0.45;
@@ -799,36 +763,6 @@
       }
     }
 
-    function spawnRainbowHoop() {
-      const laneX = LANES[Math.floor(Math.random() * LANES.length)];
-      const hoopGroup = new THREE.Group();
-
-      const outer = new THREE.Mesh(
-        new THREE.TorusGeometry(1.55, 0.14, 12, 32),
-        new THREE.MeshBasicMaterial({ color: 0xfde047 })
-      );
-      const inner = new THREE.Mesh(
-        new THREE.TorusGeometry(1.25, 0.12, 12, 32),
-        new THREE.MeshBasicMaterial({ color: 0xf472b6 })
-      );
-      hoopGroup.add(outer, inner);
-      hoopGroup.position.set(laneX, 1.5, -150);
-      scene.add(hoopGroup);
-      rainbowHoops.push({ group: hoopGroup, outer, inner, passed: false });
-    }
-
-    function activateSuperStar() {
-      isSuperStar = true;
-      superTimer = 6.5;
-      superCharge = 0;
-      peaceAuraMat.opacity = 0.34;
-      rocketBodyMat.emissive.setHex(0xfacc15);
-      rocketBodyMat.emissiveIntensity = 0.5;
-      emitConfetti(player.position.x, player.position.y, 0, 30, 1.2);
-      playHoopChord();
-      showPop('🌈 RAINBOW FLIGHT! 🌈', '#fde047', 950);
-    }
-
     function startGame() {
       initAudio();
       isPlaying = true;
@@ -836,14 +770,9 @@
       score = 0;
       starsCollected = 0;
       starComboNote = 0;
-      superCharge = 0;
-      isSuperStar = false;
-      superTimer = 0;
       calmStreakTime = 9;
       calmStage = 'init';
       nextAffirmationTime = 24;
-      rocketBodyMat.emissive.setHex(0x000000);
-      rocketBodyMat.emissiveIntensity = 0;
       speed = 33;
       currentLane = 1;
       playerX = 0;
@@ -851,20 +780,18 @@
       playerVelY = 0;
       isGrounded = true;
       jumpBufferTimer = 0;
-      barrelRollTimer = 0;
       spawnTimer = 0.7;
       starTimer = 0.3;
-      hoopTimer = 4.5;
       ambientTimer = 0.2;
       ambientStep = 0;
-      updateSuperHUD();
 
       document.getElementById('overlay').style.display = 'none';
-      playHoopChord();
+      playCalmChord();
     }
 
     document.getElementById('start-btn').addEventListener('click', startGame);
 
+    // --- MAIN ANIMATION LOOP ---
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -885,7 +812,7 @@
         s.mesh.position.z += s.vz * rawDt;
         s.mesh.rotation.x += rawDt * 6;
         s.mesh.rotation.y += rawDt * 6;
-        s.mesh.material.opacity = Math.max(0, s.life / 0.58);
+        s.mesh.material.opacity = Math.max(0, s.life / 0.55);
         if (s.life <= 0) {
           scene.remove(s.mesh);
           sparks.splice(i, 1);
@@ -900,27 +827,16 @@
         if (ambientTimer <= 0) {
           playWarmNote(AMBIENT_NOTES[ambientStep % AMBIENT_NOTES.length], 0.6, 0.026, 'sine');
           ambientStep++;
-          ambientTimer = isSuperStar ? 0.28 : 0.4;
+          ambientTimer = 0.4;
         }
 
-        speed = Math.min(46, speed + dt * 0.22);
-        const activeSpeed = isSuperStar ? speed * 1.18 : speed;
-        score += activeSpeed * dt * (isSuperStar ? 1.5 : 1.0);
+        speed = Math.min(45, speed + dt * 0.2);
+        score += speed * dt;
         document.getElementById('score').textContent = Math.floor(score);
         document.getElementById('stars').textContent = starsCollected;
 
-        peaceAura.rotation.y += dt * 1.8;
-        peaceAura.rotation.z += dt * 1.2;
-
-        if (isSuperStar) {
-          superTimer -= dt;
-          if (superTimer <= 0) {
-            isSuperStar = false;
-            rocketBodyMat.emissive.setHex(0x000000);
-            rocketBodyMat.emissiveIntensity = 0;
-          }
-          updateSuperHUD();
-        }
+        peaceAura.rotation.y += dt * 1.5;
+        peaceAura.rotation.z += dt * 1.0;
 
         const targetX = LANES[currentLane];
         const prevX = playerX;
@@ -946,7 +862,7 @@
             playerVelY = 0;
             isGrounded = true;
             squashTimer = 0.15;
-            emitConfetti(playerX, 0.1, 0.3, 6);
+            emitSparkles(playerX, 0.1, 0.3, 6);
           }
         }
 
@@ -958,15 +874,9 @@
           player.scale.set(1, 1, 1);
         }
 
-        let rollBonus = 0;
-        if (barrelRollTimer > 0) {
-          barrelRollTimer -= dt;
-          rollBonus = (barrelRollTimer / 0.5) * Math.PI * 2;
-        }
-
         const hoverBob = isGrounded ? Math.sin(now * 0.02) * 0.035 : 0;
         player.position.set(playerX, playerY + hoverBob, 0);
-        player.rotation.z = -lateralVel * 0.028 + rollBonus;
+        player.rotation.z = -lateralVel * 0.028;
         player.rotation.x = isGrounded ? -0.02 : playerVelY * 0.026;
         flame.scale.setScalar(0.9 + Math.sin(now * 0.045) * 0.25);
 
@@ -986,11 +896,11 @@
         trail[0].rotation.z = player.rotation.z;
 
         for (let i = 0; i < roadStrips.length; i++) {
-          roadStrips[i].position.z += activeSpeed * dt;
+          roadStrips[i].position.z += speed * dt;
           if (roadStrips[i].position.z > 10) roadStrips[i].position.z -= 28 * 8.5;
         }
         for (let i = 0; i < clouds.length; i++) {
-          clouds[i].position.z += activeSpeed * dt * 0.72;
+          clouds[i].position.z += speed * dt * 0.72;
           if (clouds[i].position.z > 22) clouds[i].position.z = -195;
         }
 
@@ -1006,19 +916,13 @@
           starTimer = 2.05;
         }
 
-        hoopTimer -= dt;
-        if (hoopTimer <= 0) {
-          spawnRainbowHoop();
-          hoopTimer = 5.5 + Math.random() * 2.0;
-        }
-
+        // Collect Golden Stars
         for (let i = stars.length - 1; i >= 0; i--) {
           const st = stars[i];
-          st.mesh.position.z += activeSpeed * dt;
+          st.mesh.position.z += speed * dt;
           st.mesh.rotation.y += dt * 4.2;
 
-          const pullRange = isSuperStar ? -34 : -13;
-          if (st.mesh.position.z > pullRange && (isSuperStar || Math.abs(player.position.x - st.mesh.position.x) < 2.4)) {
+          if (st.mesh.position.z > -13 && Math.abs(player.position.x - st.mesh.position.x) < 2.4) {
             st.mesh.position.x += (player.position.x - st.mesh.position.x) * 8.5 * dt;
             st.mesh.position.y += (player.position.y - st.mesh.position.y) * 8.5 * dt;
           }
@@ -1031,17 +935,8 @@
             starsCollected++;
             score += 100;
             playStarChime(calmStage === 'deep');
-            emitConfetti(st.mesh.position.x, st.mesh.position.y, st.mesh.position.z, 8);
-
-            if (!isSuperStar) {
-              superCharge++;
-              if (superCharge >= 8) {
-                activateSuperStar();
-              } else {
-                if (popBanner.style.opacity === '0') showPop('⭐ +100', '#fde047', 420);
-                updateSuperHUD();
-              }
-            }
+            emitSparkles(st.mesh.position.x, st.mesh.position.y, st.mesh.position.z, 8);
+            if (popBanner.style.opacity === '0') showPop('⭐ +100', '#fde047', 420);
 
             scene.remove(st.mesh);
             stars.splice(i, 1);
@@ -1054,33 +949,10 @@
           }
         }
 
-        for (let i = rainbowHoops.length - 1; i >= 0; i--) {
-          const hp = rainbowHoops[i];
-          hp.group.position.z += activeSpeed * dt;
-          hp.outer.rotation.z += dt * 2.5;
-          hp.inner.rotation.z -= dt * 3.5;
-
-          const dx = Math.abs(player.position.x - hp.group.position.x);
-          const dz = Math.abs(player.position.z - hp.group.position.z);
-
-          if (!hp.passed && dz < 1.5 && dx < 1.65) {
-            hp.passed = true;
-            score += 300;
-            barrelRollTimer = 0.5;
-            playHoopChord();
-            emitConfetti(player.position.x, player.position.y + 0.5, 0, 28, 1.2);
-            showPop('🌈 Effortless Joy +300', '#fde047', 950);
-          }
-
-          if (hp.group.position.z > 14) {
-            scene.remove(hp.group);
-            rainbowHoops.splice(i, 1);
-          }
-        }
-
+        // Distraction Blocks (Gentle awareness whisper + soft mist, zero harshness)
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
-          obs.mesh.position.z += activeSpeed * dt;
+          obs.mesh.position.z += speed * dt;
 
           const dx = Math.abs(player.position.x - obs.mesh.position.x);
           const dz = Math.abs(player.position.z - obs.mesh.position.z);
@@ -1088,18 +960,12 @@
           const hitZ = 0.95;
 
           if (dz < hitZ && dx < hitX && (player.position.y - 0.52) < obs.height) {
-            if (isSuperStar) {
-              score += 200;
-              emitConfetti(obs.mesh.position.x, 1.1, obs.mesh.position.z, 20, 1.1);
-              playWarmNote(659.25, 0.25, 0.08, 'sine');
-            } else {
-              calmStreakTime = 0;
-              nextAffirmationTime = 24;
-              playSingingBowl();
-              emitConfetti(obs.mesh.position.x, 1.1, obs.mesh.position.z, 18, 0.9);
-              const whisper = DISTRACTION_WHISPERS[Math.floor(Math.random() * DISTRACTION_WHISPERS.length)];
-              showPop(whisper, '#e0f2fe', 2100);
-            }
+            calmStreakTime = 0;
+            nextAffirmationTime = 24;
+            playSingingBowl();
+            emitSparkles(obs.mesh.position.x, 1.1, obs.mesh.position.z, 16, 0.9);
+            const whisper = DISTRACTION_WHISPERS[Math.floor(Math.random() * DISTRACTION_WHISPERS.length)];
+            showPop(whisper, '#e0f2fe', 2100);
             scene.remove(obs.mesh);
             obstacles.splice(i, 1);
             continue;
@@ -1108,7 +974,7 @@
           if (!obs.grazed && obs.mesh.position.z > 0.35 && dz < 2.2 && dx < obs.width * 0.5 + 1.35) {
             obs.grazed = true;
             score += 150;
-            emitConfetti(player.position.x, player.position.y, 0.3, 6);
+            emitSparkles(player.position.x, player.position.y, 0.3, 6);
             playWarmNote(659.25, 0.25, 0.06, 'sine');
           }
 
