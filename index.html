@@ -1,1 +1,556 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER SLIPSTREAM 3D</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body {
+      background: #050510;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    canvas { display: block; }
+    #hud {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .stat-box {
+      background: rgba(10, 15, 35, 0.72);
+      border: 1px solid rgba(0, 243, 255, 0.35);
+      padding: 12px 18px;
+      border-radius: 10px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+    }
+    .label { font-size: 11px; letter-spacing: 2px; color: #7dd3fc; text-transform: uppercase; }
+    .value { font-size: 28px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    #combo-banner {
+      position: fixed;
+      top: 24%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ff007f;
+      text-shadow: 0 0 18px #ff007f, 0 0 36px #00f3ff;
+      opacity: 0;
+      transition: transform 0.12s ease-out, opacity 0.25s ease-out;
+      pointer-events: none;
+      z-index: 12;
+    }
+    #overdrive-bar-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 320px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #overdrive-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 0, 127, 0.5);
+      margin-top: 6px;
+    }
+    #overdrive-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00f3ff, #ff007f, #ffe600);
+      transition: width 0.08s linear;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(12, 18, 44, 0.85), rgba(3, 5, 16, 0.96));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 20;
+      padding: 20px;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #00f3ff, #ff007f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .sub { color: #cbd5e1; max-width: 480px; line-height: 1.5; margin-bottom: 24px; font-size: 15px; }
+    .keys {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .key {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(0,243,255,0.4);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #e0f2fe;
+    }
+    button {
+      background: linear-gradient(90deg, #00f3ff, #ff007f);
+      border: none;
+      color: #050510;
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 2px;
+      padding: 15px 38px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.5);
+      transition: transform 0.15s;
+    }
+    button:hover { transform: scale(1.06); }
+    #final-stats { margin-bottom: 20px; font-size: 18px; color: #38bdf8; display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <div class="stat-box">
+      <div class="label">Score</div>
+      <div class="value" id="score">0</div>
+    </div>
+    <div class="stat-box" style="text-align:center;">
+      <div class="label">Multiplier</div>
+      <div class="value" id="mult" style="color:#ff007f;">1.0x</div>
+    </div>
+    <div class="stat-box" style="text-align:right;">
+      <div class="label">Best</div>
+      <div class="value" id="best">0</div>
+    </div>
+  </div>
+
+  <div id="combo-banner">NEAR MISS! +250</div>
+
+  <div id="overdrive-bar-wrap">
+    <div class="label" id="od-label">SLIPSTREAM OVERDRIVE (GRAZE BLOCKS TO CHARGE)</div>
+    <div id="overdrive-track"><div id="overdrive-fill"></div></div>
+  </div>
+
+  <div id="overlay">
+    <h1 id="title">CYBER SLIPSTREAM 3D</h1>
+    <p class="sub" id="desc">
+      Weave through incoming neon monoliths at hyperspeed. <b>Graze close</b> to obstacles without hitting them to stack combos and trigger <b>OVERDRIVE</b>!
+    </p>
+    <div id="final-stats"></div>
+    <div class="keys">
+      <div class="key"><b>A / D</b> or <b>← / →</b> Steer</div>
+      <div class="key"><b>SPACE / W / ↑</b> Hop</div>
+      <div class="key"><b>R</b> Instant Retry</div>
+    </div>
+    <button id="start-btn">LAUNCH RUN</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // --- WEB AUDIO SYNTH ENGINE ---
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq, type = 'sawtooth', duration = 0.14, gainVal = 0.12) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.35, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+    function playCrash() {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(28, audioCtx.currentTime + 0.45);
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.45);
+    }
+
+    // --- THREE.JS SCENE SETUP ---
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050510, 0.016);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 160);
+    camera.position.set(0, 3.6, 8.5);
+    camera.lookAt(0, 1.2, -15);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0x4060ff, 1.1));
+    const dirLight = new THREE.DirectionalLight(0x00f3ff, 1.5);
+    dirLight.position.set(5, 12, 8);
+    scene.add(dirLight);
+
+    // Track & Scrolling Neon Grid
+    const TRACK_WIDTH = 14;
+    const floorGeo = new THREE.PlaneGeometry(TRACK_WIDTH, 220, 14, 44);
+    const floorMat = new THREE.MeshBasicMaterial({
+      color: 0x00f3ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.25
+    });
+    const floorGrid = new THREE.Mesh(floorGeo, floorMat);
+    floorGrid.rotation.x = -Math.PI / 2;
+    floorGrid.position.z = -90;
+    scene.add(floorGrid);
+
+    const basePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(TRACK_WIDTH, 220),
+      new THREE.MeshStandardMaterial({ color: 0x070b1e, roughness: 0.4, metalness: 0.7 })
+    );
+    basePlane.rotation.x = -Math.PI / 2;
+    basePlane.position.set(0, -0.02, -90);
+    scene.add(basePlane);
+
+    // Side rails
+    const railGeo = new THREE.BoxGeometry(0.25, 0.6, 220);
+    const railMat = new THREE.MeshBasicMaterial({ color: 0xff007f });
+    const leftRail = new THREE.Mesh(railGeo, railMat);
+    leftRail.position.set(-TRACK_WIDTH / 2, 0.3, -90);
+    const rightRail = new THREE.Mesh(railGeo, railMat);
+    rightRail.position.set(TRACK_WIDTH / 2, 0.3, -90);
+    scene.add(leftRail, rightRail);
+
+    // Player Craft (Sleek Cyber Dart)
+    const player = new THREE.Group();
+    const hull = new THREE.Mesh(
+      new THREE.ConeGeometry(0.65, 2.2, 4),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x00f3ff, emissiveIntensity: 0.5, metalness: 0.8, roughness: 0.2 })
+    );
+    hull.rotation.x = -Math.PI / 2;
+    hull.rotation.y = Math.PI / 4;
+    player.add(hull);
+
+    const thruster = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff007f })
+    );
+    thruster.position.z = 1.05;
+    player.add(thruster);
+    player.position.set(0, 0.65, 0);
+    scene.add(player);
+
+    // --- GAME STATE ---
+    let isPlaying = false;
+    let score = 0;
+    let bestScore = Number(localStorage.getItem('cyber_slipstream_best') || 0);
+    let multiplier = 1.0;
+    let overdrive = 0; // 0 to 100
+    let isOverdrive = false;
+    let speed = 38;
+    let playerX = 0;
+    let playerVelX = 0;
+    let playerY = 0.65;
+    let playerVelY = 0;
+    let isGrounded = true;
+    let shakeTime = 0;
+    let spawnTimer = 0;
+    const obstacles = [];
+    const keys = {};
+
+    document.getElementById('best').textContent = Math.floor(bestScore);
+
+    // Input Listeners
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && isPlaying && isGrounded) {
+        playerVelY = 14.5;
+        isGrounded = false;
+        playTone(320, 'triangle', 0.15, 0.14);
+      }
+      if (e.code === 'KeyR' && !isPlaying) {
+        startGame();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    // Touch / Click support for mobile testing
+    window.addEventListener('touchstart', (e) => {
+      if (!isPlaying) return;
+      const touchX = e.touches[0].clientX;
+      if (touchX < window.innerWidth * 0.4) keys['ArrowLeft'] = true;
+      else if (touchX > window.innerWidth * 0.6) keys['ArrowRight'] = true;
+      else if (isGrounded) { playerVelY = 14.5; isGrounded = false; }
+    });
+    window.addEventListener('touchend', () => {
+      keys['ArrowLeft'] = false;
+      keys['ArrowRight'] = false;
+    });
+
+    const banner = document.getElementById('combo-banner');
+    let bannerTimeout = null;
+    function showBanner(text, color = '#ff007f') {
+      banner.textContent = text;
+      banner.style.color = color;
+      banner.style.opacity = '1';
+      banner.style.transform = 'translate(-50%, -50%) scale(1.08)';
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        banner.style.opacity = '0';
+        banner.style.transform = 'translate(-50%, -50%) scale(0.85)';
+      }, 650);
+    }
+
+    function spawnObstacle() {
+      const lanes = [-4.8, -2.4, 0, 2.4, 4.8];
+      const count = speed > 55 ? (Math.random() < 0.55 ? 2 : 3) : (Math.random() < 0.6 ? 1 : 2);
+      const chosen = lanes.sort(() => Math.random() - 0.5).slice(0, count);
+
+      chosen.forEach((xPos) => {
+        const isLowBarrier = Math.random() < 0.25;
+        const height = isLowBarrier ? 1.1 : 3.4;
+        const width = isLowBarrier ? 2.2 : 1.75;
+        const geo = new THREE.BoxGeometry(width, height, 1.75);
+        const mat = new THREE.MeshStandardMaterial({
+          color: isLowBarrier ? 0xffe600 : 0xff0055,
+          emissive: isLowBarrier ? 0xff9900 : 0xaa0033,
+          emissiveIntensity: 0.65,
+          roughness: 0.3
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(xPos, height / 2, -135);
+        scene.add(mesh);
+        obstacles.push({ mesh, width, height, grazed: false });
+      });
+    }
+
+    function startGame() {
+      initAudio();
+      isPlaying = true;
+      score = 0;
+      multiplier = 1.0;
+      overdrive = 0;
+      isOverdrive = false;
+      speed = 40;
+      playerX = 0;
+      playerVelX = 0;
+      playerY = 0.65;
+      playerVelY = 0;
+      isGrounded = true;
+      spawnTimer = 0;
+
+      obstacles.forEach(o => scene.remove(o.mesh));
+      obstacles.length = 0;
+
+      document.getElementById('overlay').style.display = 'none';
+      playTone(440, 'sine', 0.2, 0.15);
+    }
+
+    function gameOver() {
+      isPlaying = false;
+      playCrash();
+      shakeTime = 0.35;
+      if (score > bestScore) {
+        bestScore = Math.floor(score);
+        localStorage.setItem('cyber_slipstream_best', bestScore);
+        document.getElementById('best').textContent = bestScore;
+      }
+      document.getElementById('title').textContent = 'SYSTEM SHATTERED';
+      document.getElementById('desc').textContent = 'Press R or click below to drop right back into the slipstream.';
+      const stats = document.getElementById('final-stats');
+      stats.style.display = 'block';
+      stats.innerHTML = `FINAL SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; PEAK MULTIPLIER: <b>${multiplier.toFixed(1)}x</b>`;
+      document.getElementById('start-btn').textContent = 'INSTANT RETRY [R]';
+      document.getElementById('overlay').style.display = 'flex';
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startGame);
+
+    // --- MAIN ANIMATION LOOP ---
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (isPlaying) {
+        // Difficulty ramp
+        speed += dt * 1.15;
+        const activeSpeed = isOverdrive ? speed * 1.38 : speed;
+
+        // Score tick
+        score += activeSpeed * dt * multiplier * (isOverdrive ? 2 : 1);
+        document.getElementById('score').textContent = Math.floor(score);
+        document.getElementById('mult').textContent = multiplier.toFixed(1) + 'x';
+
+        // Overdrive drain / state
+        if (isOverdrive) {
+          overdrive -= dt * 22;
+          if (overdrive <= 0) {
+            overdrive = 0;
+            isOverdrive = false;
+            hull.material.emissive.setHex(0x00f3ff);
+            document.getElementById('od-label').textContent = 'SLIPSTREAM OVERDRIVE (GRAZE BLOCKS TO CHARGE)';
+          }
+        }
+        document.getElementById('overdrive-fill').style.width = `${overdrive}%`;
+
+        // Dynamic FOV Warp
+        const targetFov = 68 + Math.min((activeSpeed - 40) * 0.45, 24) + (isOverdrive ? 8 : 0);
+        camera.fov += (targetFov - camera.fov) * 6 * dt;
+        camera.updateProjectionMatrix();
+
+        // Horizontal Steering (Responsive snappiness)
+        const moveLeft = keys['ArrowLeft'] || keys['KeyA'];
+        const moveRight = keys['ArrowRight'] || keys['KeyD'];
+        const steerInput = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+
+        playerVelX += steerInput * 75 * dt;
+        playerVelX *= Math.pow(0.0015, dt); // Crisp damping
+        playerX += playerVelX * dt;
+
+        const maxBound = TRACK_WIDTH / 2 - 0.85;
+        if (playerX < -maxBound) { playerX = -maxBound; playerVelX = 0; }
+        if (playerX > maxBound) { playerX = maxBound; playerVelX = 0; }
+
+        // Vertical Jump & Gravity
+        if (!isGrounded) {
+          playerVelY -= 38 * dt;
+          playerY += playerVelY * dt;
+          if (playerY <= 0.65) {
+            playerY = 0.65;
+            playerVelY = 0;
+            isGrounded = true;
+          }
+        }
+
+        player.position.set(playerX, playerY, 0);
+        player.rotation.z = -playerVelX * 0.045;
+        player.rotation.x = isGrounded ? 0 : playerVelY * 0.025;
+        thruster.scale.setScalar(0.9 + Math.sin(now * 0.04) * 0.25);
+
+        // Scroll grid
+        floorGrid.position.z += activeSpeed * dt;
+        if (floorGrid.position.z > -70) floorGrid.position.z = -90;
+
+        // Spawn obstacles
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnObstacle();
+          spawnTimer = Math.max(0.36, 1.05 - (speed - 40) * 0.012);
+        }
+
+        // Update Obstacles + Near-Miss Graze + Collision
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.mesh.position.z += activeSpeed * dt;
+
+          const dx = Math.abs(player.position.x - obs.mesh.position.x);
+          const dz = Math.abs(player.position.z - obs.mesh.position.z);
+          const hitX = (obs.width * 0.5) + 0.42;
+          const hitZ = 1.15;
+
+          // Check direct hit
+          if (dz < hitZ && dx < hitX && (player.position.y - 0.45) < obs.height) {
+            if (isOverdrive) {
+              // Smash right through in Overdrive!
+              scene.remove(obs.mesh);
+              obstacles.splice(i, 1);
+              score += 300 * multiplier;
+              shakeTime = 0.14;
+              playTone(620, 'square', 0.12, 0.15);
+              continue;
+            } else {
+              gameOver();
+              break;
+            }
+          }
+
+          // Check Near-Miss Graze!
+          if (!obs.grazed && obs.mesh.position.z > 0.4 && dz < 2.2 && dx < hitX + 1.15) {
+            obs.grazed = true;
+            multiplier = Math.min(multiplier + 0.5, 10.0);
+            const bonus = Math.floor(150 * multiplier);
+            score += bonus;
+            shakeTime = 0.08;
+            playTone(440 + multiplier * 65, 'sine', 0.14, 0.14);
+
+            if (!isOverdrive) {
+              overdrive = Math.min(overdrive + 25, 100);
+              if (overdrive >= 100) {
+                isOverdrive = true;
+                hull.material.emissive.setHex(0xffe600);
+                document.getElementById('od-label').textContent = '⚡ OVERDRIVE ACTIVE — SMASH EVERYTHING! ⚡';
+                showBanner('OVERDRIVE UNLEASHED!', '#ffe600');
+                playTone(880, 'sawtooth', 0.3, 0.18);
+              } else {
+                showBanner(`GRAZE! +${bonus}`, '#00f3ff');
+              }
+            } else {
+              showBanner(`SLIPSTREAM +${bonus}`, '#ffe600');
+            }
+          }
+
+          if (obs.mesh.position.z > 14) {
+            scene.remove(obs.mesh);
+            obstacles.splice(i, 1);
+          }
+        }
+      }
+
+      // Camera follow & screen shake
+      let shakeX = 0, shakeY = 0;
+      if (shakeTime > 0) {
+        shakeTime -= dt;
+        shakeX = (Math.random() - 0.5) * 0.45;
+        shakeY = (Math.random() - 0.5) * 0.45;
+      }
+      camera.position.x += (playerX * 0.45 - camera.position.x) * 8 * dt + shakeX;
+      camera.position.y += (3.6 + (playerY - 0.65) * 0.35 - camera.position.y) * 8 * dt + shakeY;
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
