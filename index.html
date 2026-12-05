@@ -382,7 +382,7 @@
       clouds.push(cloudGroup);
     }
 
-    // --- FRIENDLY ROCKET SHIP + SOFT PEACE AURA + CALM TRAIL ---
+    // --- CLEAN FRIENDLY ROCKET SHIP (NO SHIELD BUBBLE) + CALM TRAIL ---
     const player = new THREE.Group();
 
     const rocketBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.2 });
@@ -419,15 +419,6 @@
     flame.position.set(0, 0, 1.18);
     player.add(flame);
 
-    const peaceAuraMat = new THREE.MeshBasicMaterial({
-      color: 0xfef08a,
-      transparent: true,
-      opacity: 0.0,
-      wireframe: true
-    });
-    const peaceAura = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 16), peaceAuraMat);
-    player.add(peaceAura);
-
     player.position.set(0, 0.65, 0);
     scene.add(player);
 
@@ -439,7 +430,7 @@
     groundShadow.position.set(0, 0.01, 0);
     scene.add(groundShadow);
 
-    // Soft, Calm Sky-Blue & Gold Light Trail (No flashy rainbow)
+    // Soft, Calm Sky-Blue & Gold Light Trail
     const TRAIL_LEN = 18;
     const trail = [];
     for (let i = 0; i < TRAIL_LEN; i++) {
@@ -645,7 +636,7 @@
       calmStreakTime += dt;
 
       const mindPill = document.getElementById('mind-pill');
-      let targetSky, targetFog, targetDensity, targetRoad, targetCloud, targetStarOpacity, targetAuraOpacity;
+      let targetSky, targetFog, targetDensity, targetRoad, targetCloud, targetStarOpacity;
 
       if (calmStreakTime < 8) {
         if (calmStage !== 'wandering') {
@@ -659,7 +650,6 @@
         targetRoad = 0x334155;
         targetCloud = 0xf8fafc;
         targetStarOpacity = 0.0;
-        targetAuraOpacity = 0.0;
       } else if (calmStreakTime < 22) {
         if (calmStage !== 'settling') {
           calmStage = 'settling';
@@ -672,7 +662,6 @@
         targetRoad = 0x1e293b;
         targetCloud = 0xffffff;
         targetStarOpacity = 0.15;
-        targetAuraOpacity = 0.12;
       } else {
         if (calmStage !== 'deep') {
           calmStage = 'deep';
@@ -688,7 +677,6 @@
         targetRoad = 0x0f172a;
         targetCloud = 0xe0e7ff;
         targetStarOpacity = 0.85;
-        targetAuraOpacity = 0.24;
 
         if (calmStreakTime >= nextAffirmationTime) {
           nextAffirmationTime += 25;
@@ -705,7 +693,6 @@
       cloudMat.color.lerp(new THREE.Color(targetCloud), dt * 1.1);
 
       skyStarMat.opacity += (targetStarOpacity - skyStarMat.opacity) * dt * 1.2;
-      peaceAuraMat.opacity += (targetAuraOpacity - peaceAuraMat.opacity) * dt * 1.5;
 
       const breathWave = 0.5 + 0.5 * Math.sin(now * 0.000785);
       leftRailMat.emissiveIntensity = 0.15 + breathWave * 0.45;
@@ -834,9 +821,6 @@
         score += speed * dt;
         document.getElementById('score').textContent = Math.floor(score);
         document.getElementById('stars').textContent = starsCollected;
-
-        peaceAura.rotation.y += dt * 1.5;
-        peaceAura.rotation.z += dt * 1.0;
 
         const targetX = LANES[currentLane];
         const prevX = playerX;
