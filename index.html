@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CYBER SLIPSTREAM 3D — v2</title>
+  <title>CYBER SLIPSTREAM 3D — v3</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
-      background: #050510;
+      background: #03030a;
       color: #fff;
       font-family: 'Segoe UI', system-ui, sans-serif;
       overflow: hidden;
@@ -25,28 +25,29 @@
       z-index: 10;
     }
     .stat-box {
-      background: rgba(10, 15, 35, 0.72);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      padding: 12px 18px;
-      border-radius: 10px;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+      background: rgba(6, 10, 26, 0.78);
+      border: 1px solid rgba(0, 243, 255, 0.45);
+      padding: 12px 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 24px rgba(0, 243, 255, 0.2), inset 0 0 12px rgba(0, 243, 255, 0.08);
     }
-    .label { font-size: 11px; letter-spacing: 2px; color: #7dd3fc; text-transform: uppercase; }
-    .value { font-size: 28px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .label { font-size: 11px; letter-spacing: 2.5px; color: #7dd3fc; text-transform: uppercase; font-weight: 700; }
+    .value { font-size: 30px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,255,255,0.4); }
     #boss-alert {
       position: fixed;
-      top: 96px;
+      top: 98px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255, 0, 60, 0.18);
+      background: rgba(255, 0, 60, 0.25);
       border: 1px solid #ff0044;
       color: #ff4d79;
-      padding: 6px 16px;
+      padding: 7px 18px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
+      box-shadow: 0 0 20px rgba(255, 0, 68, 0.4);
       opacity: 0;
       transition: opacity 0.25s;
       pointer-events: none;
@@ -54,14 +55,14 @@
     }
     #combo-banner {
       position: fixed;
-      top: 24%;
+      top: 23%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.8);
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 900;
       letter-spacing: 3px;
       color: #ff007f;
-      text-shadow: 0 0 18px #ff007f, 0 0 36px #00f3ff;
+      text-shadow: 0 0 20px #ff007f, 0 0 40px #00f3ff;
       opacity: 0;
       transition: transform 0.12s ease-out, opacity 0.25s ease-out;
       pointer-events: none;
@@ -73,18 +74,19 @@
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      width: 340px;
+      width: 360px;
       text-align: center;
       pointer-events: none;
       z-index: 10;
     }
     #overdrive-track {
       width: 100%;
-      height: 10px;
-      background: rgba(255,255,255,0.12);
+      height: 11px;
+      background: rgba(255,255,255,0.1);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid rgba(255, 0, 127, 0.5);
+      border: 1px solid rgba(0, 243, 255, 0.5);
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.2);
       margin-top: 6px;
     }
     #overdrive-fill {
@@ -96,7 +98,8 @@
     #overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(12, 18, 44, 0.85), rgba(3, 5, 16, 0.96));
+      background: radial-gradient(circle at center, rgba(10, 15, 38, 0.8), rgba(2, 4, 12, 0.94));
+      backdrop-filter: blur(4px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -106,27 +109,28 @@
       padding: 20px;
     }
     h1 {
-      font-size: clamp(34px, 6vw, 62px);
+      font-size: clamp(36px, 6vw, 66px);
       font-weight: 900;
-      letter-spacing: 4px;
-      background: linear-gradient(90deg, #00f3ff, #ff007f);
+      letter-spacing: 5px;
+      background: linear-gradient(90deg, #00f3ff, #ffffff, #ff007f);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(0, 243, 255, 0.35));
       margin-bottom: 10px;
     }
     .badge {
       display: inline-block;
-      background: rgba(0, 255, 157, 0.15);
-      border: 1px solid #00ff9d;
-      color: #00ff9d;
+      background: rgba(0, 243, 255, 0.14);
+      border: 1px solid #00f3ff;
+      color: #00f3ff;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 2px;
-      padding: 4px 12px;
+      letter-spacing: 2.5px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .sub { color: #cbd5e1; max-width: 520px; line-height: 1.55; margin-bottom: 24px; font-size: 15px; }
+    .sub { color: #cbd5e1; max-width: 530px; line-height: 1.6; margin-bottom: 24px; font-size: 15px; }
     .keys {
       display: flex;
       gap: 12px;
@@ -135,9 +139,9 @@
       margin-bottom: 28px;
     }
     .key {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(0,243,255,0.4);
-      padding: 8px 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(0,243,255,0.45);
+      padding: 8px 15px;
       border-radius: 8px;
       font-size: 13px;
       color: #e0f2fe;
@@ -145,17 +149,17 @@
     button {
       background: linear-gradient(90deg, #00f3ff, #ff007f);
       border: none;
-      color: #050510;
+      color: #04040c;
       font-weight: 900;
       font-size: 18px;
-      letter-spacing: 2px;
-      padding: 15px 38px;
+      letter-spacing: 2.5px;
+      padding: 16px 42px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 0 28px rgba(0, 243, 255, 0.5);
-      transition: transform 0.15s;
+      box-shadow: 0 0 32px rgba(0, 243, 255, 0.55);
+      transition: transform 0.15s, box-shadow 0.15s;
     }
-    button:hover { transform: scale(1.06); }
+    button:hover { transform: scale(1.06); box-shadow: 0 0 42px rgba(255, 0, 127, 0.7); }
     #final-stats { margin-bottom: 20px; font-size: 18px; color: #38bdf8; display: none; }
   </style>
 </head>
@@ -180,15 +184,15 @@
   <div id="combo-banner">NEAR MISS! +250</div>
 
   <div id="overdrive-bar-wrap">
-    <div class="label" id="od-label">GRAZE BLOCKS OR HIT GREEN GATES FOR OVERDRIVE</div>
+    <div class="label" id="od-label">GRAZE MONOLITHS OR HIT GREEN GATES FOR OVERDRIVE</div>
     <div id="overdrive-track"><div id="overdrive-fill"></div></div>
   </div>
 
   <div id="overlay">
-    <div class="badge">V2 — ENERGY GATES + DREADNOUGHT LASERS</div>
+    <div class="badge">V3 GRAPHICS — HDR BLOOM + INTERCEPTOR TRAIL + CYBER SKYLINE</div>
     <h1 id="title">CYBER SLIPSTREAM 3D</h1>
     <p class="sub" id="desc">
-      Graze monoliths for combos, thread through <b>Green Energy Gates (+1.0x)</b>, and dodge <b>Dreadnought Laser Telegraphs</b> once the boss locks on!
+      Graze monoliths for electric sparks & combos, thread through <b>Green Energy Gates (+1.0x)</b>, and survive the <b>Dreadnought Sky-Lasers</b>!
     </p>
     <div id="final-stats"></div>
     <div class="keys">
@@ -196,10 +200,18 @@
       <div class="key"><b>SPACE / W / ↑</b> Hop</div>
       <div class="key"><b>R</b> Instant Retry</div>
     </div>
-    <button id="start-btn">LAUNCH V2 RUN</button>
+    <button id="start-btn">LAUNCH V3 RUN</button>
   </div>
 
+  <!-- Three.js Core + Post-Processing Bloom Addons -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
   <script>
     // --- WEB AUDIO SYNTH ENGINE ---
     let audioCtx = null;
@@ -225,104 +237,235 @@
       playTone(140, 'sawtooth', 0.45, 0.28, 0.2);
     }
 
-    // --- THREE.JS SCENE SETUP ---
+    // --- THREE.JS SCENE & HDR BLOOM SETUP ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050510, 0.015);
+    scene.fog = new THREE.FogExp2(0x040412, 0.0135);
 
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 180);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 200);
     camera.position.set(0, 3.6, 8.5);
     camera.lookAt(0, 1.2, -15);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ReinhardToneMapping;
+    renderer.toneMappingExposure = 1.15;
     document.body.appendChild(renderer.domElement);
 
-    // Lights
-    scene.add(new THREE.AmbientLight(0x4060ff, 1.15));
-    const dirLight = new THREE.DirectionalLight(0x00f3ff, 1.5);
-    dirLight.position.set(5, 12, 8);
-    scene.add(dirLight);
+    // Post-Processing Bloom Composer
+    const composer = new THREE.EffectComposer(renderer);
+    const renderPass = new THREE.RenderPass(scene, camera);
+    composer.addPass(renderPass);
 
-    // Track & Scrolling Neon Grid
+    const bloomPass = new THREE.UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.85, // strength
+      0.45, // radius
+      0.72  // threshold (only bright emissive neon glows)
+    );
+    composer.addPass(bloomPass);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x3a55ff, 1.1));
+    const dirLight = new THREE.DirectionalLight(0x00f3ff, 1.6);
+    dirLight.position.set(6, 16, 10);
+    scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0xff007f, 1.2);
+    rimLight.position.set(-8, 8, -10);
+    scene.add(rimLight);
+
+    // --- TRACK, LANE GUIDES & REFLECTIVE DECK ---
     const TRACK_WIDTH = 14;
     const LANES = [-4.8, -2.4, 0, 2.4, 4.8];
 
-    const floorGeo = new THREE.PlaneGeometry(TRACK_WIDTH, 220, 14, 44);
-    const floorMat = new THREE.MeshBasicMaterial({
-      color: 0x00f3ff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.25
-    });
-    const floorGrid = new THREE.Mesh(floorGeo, floorMat);
+    const floorGrid = new THREE.Mesh(
+      new THREE.PlaneGeometry(TRACK_WIDTH, 240, 14, 48),
+      new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: true, transparent: true, opacity: 0.24 })
+    );
     floorGrid.rotation.x = -Math.PI / 2;
-    floorGrid.position.z = -90;
+    floorGrid.position.z = -100;
     scene.add(floorGrid);
 
     const basePlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(TRACK_WIDTH, 220),
-      new THREE.MeshStandardMaterial({ color: 0x070b1e, roughness: 0.4, metalness: 0.7 })
+      new THREE.PlaneGeometry(TRACK_WIDTH, 240),
+      new THREE.MeshStandardMaterial({ color: 0x060a1c, roughness: 0.25, metalness: 0.85 })
     );
     basePlane.rotation.x = -Math.PI / 2;
-    basePlane.position.set(0, -0.02, -90);
+    basePlane.position.set(0, -0.02, -100);
     scene.add(basePlane);
 
-    // Side rails
-    const railGeo = new THREE.BoxGeometry(0.25, 0.6, 220);
+    // Subtle glowing lane guide strips
+    LANES.forEach((lx) => {
+      const strip = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.08, 240),
+        new THREE.MeshBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.14 })
+      );
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(lx, 0.005, -100);
+      scene.add(strip);
+    });
+
+    // Double Neon Side Rails
+    const railGeo = new THREE.BoxGeometry(0.22, 0.55, 240);
     const railMat = new THREE.MeshBasicMaterial({ color: 0xff007f });
     const leftRail = new THREE.Mesh(railGeo, railMat);
-    leftRail.position.set(-TRACK_WIDTH / 2, 0.3, -90);
+    leftRail.position.set(-TRACK_WIDTH / 2, 0.28, -100);
     const rightRail = new THREE.Mesh(railGeo, railMat);
-    rightRail.position.set(TRACK_WIDTH / 2, 0.3, -90);
+    rightRail.position.set(TRACK_WIDTH / 2, 0.28, -100);
     scene.add(leftRail, rightRail);
+
+    // --- CYBER CITY SKYLINE PILLARS + HYPERSPACE WARP LINES ---
+    const skylinePillars = [];
+    const pillarGeo = new THREE.BoxGeometry(2.6, 1, 2.6);
+    for (let i = 0; i < 40; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const h = 12 + Math.random() * 32;
+      const isCyan = i % 3 === 0;
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x070b1e,
+        emissive: isCyan ? 0x00f3ff : 0xff007f,
+        emissiveIntensity: 0.32,
+        roughness: 0.4,
+        metalness: 0.8
+      });
+      const pillar = new THREE.Mesh(pillarGeo, mat);
+      pillar.scale.y = h;
+      pillar.position.set(
+        side * (TRACK_WIDTH / 2 + 5.5 + Math.random() * 15),
+        h / 2 - 2,
+        -i * 5.2
+      );
+      scene.add(pillar);
+      skylinePillars.push(pillar);
+    }
+
+    // Peripheral Warp Speed Lines
+    const warpLines = [];
+    const warpGeo = new THREE.BoxGeometry(0.05, 0.05, 6.5);
+    const warpMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.45 });
+    for (let i = 0; i < 32; i++) {
+      const line = new THREE.Mesh(warpGeo, warpMat);
+      const side = i % 2 === 0 ? -1 : 1;
+      line.position.set(
+        side * (6.5 + Math.random() * 9),
+        1.5 + Math.random() * 8,
+        -Math.random() * 140
+      );
+      scene.add(line);
+      warpLines.push(line);
+    }
 
     // --- HORIZON CYBER-DREADNOUGHT BOSS ---
     const boss = new THREE.Group();
     const bossCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(4.5, 1),
+      new THREE.OctahedronGeometry(4.8, 1),
       new THREE.MeshStandardMaterial({
         color: 0x1a0515,
         emissive: 0xff0044,
-        emissiveIntensity: 0.85,
-        wireframe: false,
+        emissiveIntensity: 1.25,
         metalness: 0.9,
-        roughness: 0.2
+        roughness: 0.15
       })
     );
+    const bossWire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.OctahedronGeometry(5.1, 1)),
+      new THREE.LineBasicMaterial({ color: 0xff80a0 })
+    );
     const bossRing = new THREE.Mesh(
-      new THREE.TorusGeometry(6.5, 0.28, 8, 32),
+      new THREE.TorusGeometry(6.8, 0.28, 10, 36),
       new THREE.MeshBasicMaterial({ color: 0xff0044 })
     );
-    boss.add(bossCore, bossRing);
+    boss.add(bossCore, bossWire, bossRing);
     boss.position.set(0, 14, -125);
     boss.visible = false;
     scene.add(boss);
 
-    // Player Craft
+    // --- DETAILED MULTI-PART INTERCEPTOR SHIP + MOTION TRAIL ---
     const player = new THREE.Group();
-    const hull = new THREE.Mesh(
-      new THREE.ConeGeometry(0.65, 2.2, 4),
-      new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0x00f3ff,
-        emissiveIntensity: 0.5,
-        metalness: 0.8,
-        roughness: 0.2
-      })
-    );
-    hull.rotation.x = -Math.PI / 2;
-    hull.rotation.y = Math.PI / 4;
-    player.add(hull);
 
-    const thruster = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xff007f })
+    // Main fuselage
+    const hullMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      emissive: 0x00f3ff,
+      emissiveIntensity: 0.45,
+      metalness: 0.85,
+      roughness: 0.18
+    });
+    const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.5, 4), hullMat);
+    fuselage.rotation.x = -Math.PI / 2;
+    fuselage.rotation.y = Math.PI / 4;
+    player.add(fuselage);
+
+    // Dark tinted cockpit canopy
+    const canopy = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.24, 0.85),
+      new THREE.MeshStandardMaterial({ color: 0x050814, emissive: 0x00f3ff, emissiveIntensity: 0.25, metalness: 0.95, roughness: 0.1 })
     );
-    thruster.position.z = 1.05;
-    player.add(thruster);
+    canopy.position.set(0, 0.22, -0.15);
+    player.add(canopy);
+
+    // Swept delta wings
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.07, 0.65), hullMat);
+    wing.position.set(0, -0.04, 0.38);
+    player.add(wing);
+
+    // Wingtip neon emitters
+    const tipMat = new THREE.MeshBasicMaterial({ color: 0xff007f });
+    const leftTip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.75), tipMat);
+    leftTip.position.set(-0.96, -0.04, 0.42);
+    const rightTip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.75), tipMat);
+    rightTip.position.set(0.96, -0.04, 0.42);
+    player.add(leftTip, rightTip);
+
+    // Twin engine thrusters
+    const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
+    const thrusterL = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), thrusterMat);
+    thrusterL.position.set(-0.24, 0, 1.18);
+    const thrusterR = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), thrusterMat);
+    thrusterR.position.set(0.24, 0, 1.18);
+    player.add(thrusterL, thrusterR);
+
     player.position.set(0, 0.65, 0);
     scene.add(player);
+
+    // Dynamic Ship Ribbon Trail
+    const TRAIL_COUNT = 22;
+    const trailNodes = [];
+    for (let i = 0; i < TRAIL_COUNT; i++) {
+      const seg = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32 * (1 - i / TRAIL_COUNT), 0.06, 0.55),
+        new THREE.MeshBasicMaterial({
+          color: 0x00f3ff,
+          transparent: true,
+          opacity: 0.55 * (1 - i / TRAIL_COUNT)
+        })
+      );
+      seg.position.set(0, 0.65, i * 0.35);
+      scene.add(seg);
+      trailNodes.push(seg);
+    }
+
+    // --- 3D PARTICLE SYSTEM ---
+    const particles = [];
+    const particleGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    function spawnParticles(x, y, z, colorHex, count = 14, speedScale = 1.0) {
+      for (let i = 0; i < count; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+        const mesh = new THREE.Mesh(particleGeo, mat);
+        mesh.position.set(x, y, z);
+        const angle = Math.random() * Math.PI * 2;
+        const spd = (4 + Math.random() * 12) * speedScale;
+        particles.push({
+          mesh,
+          vx: Math.cos(angle) * spd,
+          vy: (2 + Math.random() * 9) * speedScale,
+          vz: (Math.sin(angle) * spd) + 10,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+        scene.add(mesh);
+      }
+    }
 
     // --- GAME STATE ---
     let isPlaying = false;
@@ -340,9 +483,9 @@
     let isGrounded = true;
     let shakeTime = 0;
     let spawnTimer = 0;
-    let gateTimer = 3.2;
+    let gateTimer = 3.0;
     let bossActive = false;
-    let bossAttackTimer = 4.0;
+    let bossAttackTimer = 3.8;
 
     const obstacles = [];
     const energyGates = [];
@@ -401,13 +544,22 @@
         const width = isLowBarrier ? 2.2 : 1.75;
         const geo = new THREE.BoxGeometry(width, height, 1.75);
         const mat = new THREE.MeshStandardMaterial({
-          color: isLowBarrier ? 0xffe600 : 0xff0055,
-          emissive: isLowBarrier ? 0xff9900 : 0xaa0033,
-          emissiveIntensity: 0.65,
-          roughness: 0.3
+          color: isLowBarrier ? 0x261a00 : 0x220412,
+          emissive: isLowBarrier ? 0xffaa00 : 0xff0055,
+          emissiveIntensity: 0.72,
+          metalness: 0.75,
+          roughness: 0.2
         });
         const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(xPos, height / 2, -135);
+
+        // Crisp glowing wireframe edges for sharp depth perception
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: isLowBarrier ? 0xffe600 : 0xff6699 })
+        );
+        mesh.add(edges);
+
+        mesh.position.set(xPos, height / 2, -140);
         scene.add(mesh);
         obstacles.push({ mesh, width, height, grazed: false });
       });
@@ -417,22 +569,25 @@
       const laneX = LANES[Math.floor(Math.random() * LANES.length)];
       const gateGroup = new THREE.Group();
 
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(1.35, 0.14, 10, 28),
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.4, 0.12, 10, 32),
         new THREE.MeshBasicMaterial({ color: 0x00ff9d })
       );
-      const coreField = new THREE.Mesh(
-        new THREE.CircleGeometry(1.25, 24),
-        new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.05, 0.06, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0xa7f3d0 })
       );
-      gateGroup.add(ring, coreField);
-      gateGroup.position.set(laneX, 1.45, -140);
+      const coreField = new THREE.Mesh(
+        new THREE.CircleGeometry(1.3, 24),
+        new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      );
+      gateGroup.add(outerRing, innerRing, coreField);
+      gateGroup.position.set(laneX, 1.45, -145);
       scene.add(gateGroup);
-      energyGates.push({ group: gateGroup, ring, collected: false });
+      energyGates.push({ group: gateGroup, outerRing, innerRing, collected: false });
     }
 
     function spawnBossTelegraph() {
-      // Pick 2 lanes to telegraph with warning strips before firing
       const targetLanes = [...LANES].sort(() => Math.random() - 0.5).slice(0, 2);
       playTone(190, 'sawtooth', 0.35, 0.12, 1.5);
 
@@ -448,21 +603,30 @@
         scene.add(telegraphMesh);
 
         const beamMat = new THREE.MeshBasicMaterial({
-          color: 0xffffff,
+          color: 0xff0055,
           transparent: true,
-          opacity: 0.0
+          opacity: 0.95
         });
-        const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 160, 12), beamMat);
+        const beamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 160, 12), beamMat);
         beamMesh.rotation.x = Math.PI / 2;
         beamMesh.position.set(laneX, 0.9, -70);
         beamMesh.visible = false;
         scene.add(beamMesh);
 
+        const skyBeam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.85, 34, 10),
+          new THREE.MeshBasicMaterial({ color: 0xff6699, transparent: true, opacity: 0.9 })
+        );
+        skyBeam.position.set(laneX, 16, -20);
+        skyBeam.visible = false;
+        scene.add(skyBeam);
+
         laserStrikes.push({
           x: laneX,
           telegraphMesh,
           beamMesh,
-          timer: 1.35, // 1.35s warning before firing
+          skyBeam,
+          timer: 1.35,
           fireDuration: 0.45,
           firing: false
         });
@@ -477,8 +641,15 @@
       laserStrikes.forEach(l => {
         scene.remove(l.telegraphMesh);
         scene.remove(l.beamMesh);
+        scene.remove(l.skyBeam);
       });
       laserStrikes.length = 0;
+    }
+
+    function setShipTheme(hexColor) {
+      hullMat.emissive.setHex(hexColor);
+      thrusterMat.color.setHex(hexColor);
+      trailNodes.forEach(t => t.material.color.setHex(hexColor));
     }
 
     function startGame() {
@@ -500,6 +671,9 @@
       bossActive = false;
       bossAttackTimer = 3.5;
       boss.visible = false;
+      player.visible = true;
+      trailNodes.forEach(t => { t.visible = true; t.position.set(0, 0.65, 0); });
+      setShipTheme(0x00f3ff);
       document.getElementById('boss-alert').style.opacity = '0';
 
       clearEntities();
@@ -510,7 +684,12 @@
     function gameOver() {
       isPlaying = false;
       playCrash();
-      shakeTime = 0.35;
+      shakeTime = 0.45;
+      spawnParticles(player.position.x, player.position.y, player.position.z, 0x00f3ff, 30, 1.5);
+      spawnParticles(player.position.x, player.position.y, player.position.z, 0xff007f, 24, 1.3);
+      player.visible = false;
+      trailNodes.forEach(t => t.visible = false);
+
       if (score > bestScore) {
         bestScore = Math.floor(score);
         localStorage.setItem('cyber_slipstream_best', bestScore);
@@ -534,11 +713,38 @@
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
+      // Update 3D particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vy -= 22 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += dt * 9;
+        p.mesh.rotation.y += dt * 9;
+        p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+
       if (isPlaying) {
-        // Difficulty ramp + Gate Boost
         speed += dt * 1.15;
         if (gateBoostTimer > 0) gateBoostTimer -= dt;
         const activeSpeed = speed * (isOverdrive ? 1.38 : 1.0) * (gateBoostTimer > 0 ? 1.18 : 1.0);
+
+        // Scroll city skyline pillars & warp lines
+        for (let i = 0; i < skylinePillars.length; i++) {
+          skylinePillars[i].position.z += activeSpeed * dt * 0.85;
+          if (skylinePillars[i].position.z > 20) skylinePillars[i].position.z = -188;
+        }
+        for (let i = 0; i < warpLines.length; i++) {
+          warpLines[i].position.z += activeSpeed * dt * 1.75;
+          warpLines[i].scale.z = 0.8 + (activeSpeed - 40) * 0.04;
+          if (warpLines[i].position.z > 15) warpLines[i].position.z = -140;
+        }
 
         // Score tick
         score += activeSpeed * dt * multiplier * (isOverdrive ? 2 : 1);
@@ -556,6 +762,7 @@
 
         if (bossActive) {
           bossCore.rotation.y += dt * 1.1;
+          bossWire.rotation.y -= dt * 0.8;
           bossRing.rotation.z -= dt * 1.8;
           boss.position.x = Math.sin(now * 0.0012) * 4.5;
 
@@ -572,8 +779,8 @@
           if (overdrive <= 0) {
             overdrive = 0;
             isOverdrive = false;
-            hull.material.emissive.setHex(0x00f3ff);
-            document.getElementById('od-label').textContent = 'GRAZE BLOCKS OR HIT GREEN GATES FOR OVERDRIVE';
+            setShipTheme(0x00f3ff);
+            document.getElementById('od-label').textContent = 'GRAZE MONOLITHS OR HIT GREEN GATES FOR OVERDRIVE';
           }
         }
         document.getElementById('overdrive-fill').style.width = `${overdrive}%`;
@@ -592,7 +799,7 @@
         playerVelX *= Math.pow(0.0015, dt);
         playerX += playerVelX * dt;
 
-        const maxBound = TRACK_WIDTH / 2 - 0.85;
+        const maxBound = TRACK_WIDTH / 2 - 0.9;
         if (playerX < -maxBound) { playerX = -maxBound; playerVelX = 0; }
         if (playerX > maxBound) { playerX = maxBound; playerVelX = 0; }
 
@@ -608,13 +815,25 @@
         }
 
         player.position.set(playerX, playerY, 0);
-        player.rotation.z = -playerVelX * 0.045;
+        player.rotation.z = -playerVelX * 0.048;
         player.rotation.x = isGrounded ? 0 : playerVelY * 0.025;
-        thruster.scale.setScalar(0.9 + Math.sin(now * 0.04) * 0.25);
+        const pulseScale = 0.85 + Math.sin(now * 0.045) * 0.25;
+        thrusterL.scale.setScalar(pulseScale);
+        thrusterR.scale.setScalar(pulseScale);
+
+        // Update Ribbon Motion Trail
+        for (let i = TRAIL_COUNT - 1; i > 0; i--) {
+          trailNodes[i].position.x = trailNodes[i - 1].position.x;
+          trailNodes[i].position.y = trailNodes[i - 1].position.y;
+          trailNodes[i].position.z = i * 0.32;
+          trailNodes[i].rotation.z = trailNodes[i - 1].rotation.z;
+        }
+        trailNodes[0].position.set(playerX, playerY, 1.15);
+        trailNodes[0].rotation.z = player.rotation.z;
 
         // Scroll grid
         floorGrid.position.z += activeSpeed * dt;
-        if (floorGrid.position.z > -70) floorGrid.position.z = -90;
+        if (floorGrid.position.z > -76) floorGrid.position.z = -100;
 
         // Spawn obstacles & Energy Gates
         spawnTimer -= dt;
@@ -633,7 +852,8 @@
         for (let i = energyGates.length - 1; i >= 0; i--) {
           const gate = energyGates[i];
           gate.group.position.z += activeSpeed * dt;
-          gate.ring.rotation.z += dt * 3.5;
+          gate.outerRing.rotation.z += dt * 3.5;
+          gate.innerRing.rotation.z -= dt * 5.0;
 
           const dx = Math.abs(player.position.x - gate.group.position.x);
           const dz = Math.abs(player.position.z - gate.group.position.z);
@@ -645,13 +865,14 @@
             const bonus = Math.floor(300 * multiplier);
             score += bonus;
             shakeTime = 0.1;
+            spawnParticles(player.position.x, player.position.y + 0.4, 0, 0x00ff9d, 18, 1.15);
             playTone(580, 'triangle', 0.22, 0.18, 1.6);
 
             if (!isOverdrive) {
               overdrive = Math.min(overdrive + 15, 100);
               if (overdrive >= 100) {
                 isOverdrive = true;
-                hull.material.emissive.setHex(0xffe600);
+                setShipTheme(0xffe600);
                 document.getElementById('od-label').textContent = '⚡ OVERDRIVE ACTIVE — SMASH EVERYTHING! ⚡';
                 showBanner('OVERDRIVE UNLEASHED!', '#ffe600');
               } else {
@@ -677,22 +898,22 @@
           const strike = laserStrikes[i];
           if (!strike.firing) {
             strike.timer -= dt;
-            // Rapid pulse as firing nears
             strike.telegraphMesh.material.opacity = 0.25 + Math.abs(Math.sin(now * 0.025)) * 0.45;
             if (strike.timer <= 0) {
               strike.firing = true;
               strike.telegraphMesh.visible = false;
               strike.beamMesh.visible = true;
-              strike.beamMesh.material.opacity = 0.92;
-              strike.beamMesh.material.color.setHex(0xff0055);
+              strike.skyBeam.visible = true;
               shakeTime = 0.18;
+              spawnParticles(strike.x, 0.5, -20, 0xff0055, 16, 1.2);
               playTone(260, 'sawtooth', 0.3, 0.2, 0.4);
             }
           } else {
             strike.fireDuration -= dt;
-            strike.beamMesh.scale.set(1 + Math.random() * 0.3, 1, 1 + Math.random() * 0.3);
+            const pulse = 1 + Math.random() * 0.35;
+            strike.beamMesh.scale.set(pulse, 1, pulse);
+            strike.skyBeam.scale.set(pulse, 1, pulse);
 
-            // Check player hit by active laser beam (unless jumping high or in Overdrive)
             const dx = Math.abs(player.position.x - strike.x);
             if (dx < 0.95 && player.position.y < 1.85 && !isOverdrive) {
               gameOver();
@@ -702,6 +923,7 @@
             if (strike.fireDuration <= 0) {
               scene.remove(strike.telegraphMesh);
               scene.remove(strike.beamMesh);
+              scene.remove(strike.skyBeam);
               laserStrikes.splice(i, 1);
             }
           }
@@ -719,6 +941,7 @@
 
           if (dz < hitZ && dx < hitX && (player.position.y - 0.45) < obs.height) {
             if (isOverdrive) {
+              spawnParticles(obs.mesh.position.x, 1.2, obs.mesh.position.z, 0xffe600, 20, 1.35);
               scene.remove(obs.mesh);
               obstacles.splice(i, 1);
               score += 300 * multiplier;
@@ -737,13 +960,14 @@
             const bonus = Math.floor(150 * multiplier);
             score += bonus;
             shakeTime = 0.08;
+            spawnParticles(player.position.x, player.position.y, 0.4, 0x00f3ff, 12, 0.95);
             playTone(440 + multiplier * 65, 'sine', 0.14, 0.14);
 
             if (!isOverdrive) {
               overdrive = Math.min(overdrive + 25, 100);
               if (overdrive >= 100) {
                 isOverdrive = true;
-                hull.material.emissive.setHex(0xffe600);
+                setShipTheme(0xffe600);
                 document.getElementById('od-label').textContent = '⚡ OVERDRIVE ACTIVE — SMASH EVERYTHING! ⚡';
                 showBanner('OVERDRIVE UNLEASHED!', '#ffe600');
                 playTone(880, 'sawtooth', 0.3, 0.18);
@@ -772,13 +996,14 @@
       camera.position.x += (playerX * 0.45 - camera.position.x) * 8 * dt + shakeX;
       camera.position.y += (3.6 + (playerY - 0.65) * 0.35 - camera.position.y) * 8 * dt + shakeY;
 
-      renderer.render(scene, camera);
+      composer.render();
     }
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
     });
 
     requestAnimationFrame(animate);
