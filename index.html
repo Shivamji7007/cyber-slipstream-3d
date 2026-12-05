@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STAR HOPPER 3D — Pure Joy Edition</title>
+  <title>STAR HOPPER 3D — Mindful Flow</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
@@ -14,7 +14,6 @@
     }
     canvas { display: block; }
 
-    /* Minimal, Stress-Free HUD */
     #hud {
       position: fixed;
       top: 20px;
@@ -26,14 +25,15 @@
       pointer-events: none;
       z-index: 10;
       gap: 12px;
+      transition: opacity 0.35s ease;
     }
     .stat {
-      background: rgba(15, 23, 42, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       padding: 10px 20px;
       border-radius: 20px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      transition: opacity 0.35s ease;
     }
     .label {
       font-size: 11px;
@@ -50,17 +50,17 @@
       text-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    #joy-pill {
-      background: rgba(15, 23, 42, 0.48);
-      border: 2px solid rgba(253, 224, 71, 0.65);
+    #mind-pill {
+      background: rgba(15, 23, 42, 0.46);
+      border: 2px solid rgba(253, 224, 71, 0.6);
       padding: 8px 20px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.6px;
       color: #fef08a;
       backdrop-filter: blur(8px);
-      transition: transform 0.2s ease-out;
+      transition: transform 0.25s ease-out, border-color 0.4s ease;
     }
 
     #controls-bar {
@@ -72,8 +72,8 @@
       z-index: 15;
     }
     .icon-btn {
-      background: rgba(15, 23, 42, 0.52);
-      border: 2px solid rgba(255, 255, 255, 0.5);
+      background: rgba(15, 23, 42, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.48);
       color: #fff;
       font-size: 14px;
       font-weight: 800;
@@ -81,9 +81,14 @@
       border-radius: 16px;
       cursor: pointer;
       backdrop-filter: blur(6px);
-      transition: transform 0.12s;
+      transition: transform 0.12s, background 0.2s;
     }
     .icon-btn:hover { transform: scale(1.06); }
+    .icon-btn.active {
+      background: rgba(250, 204, 21, 0.28);
+      border-color: #fde047;
+      color: #fef08a;
+    }
 
     #super-wrap {
       position: fixed;
@@ -94,12 +99,13 @@
       text-align: center;
       pointer-events: none;
       z-index: 10;
+      transition: opacity 0.35s ease;
     }
     #super-track {
       width: 100%;
-      height: 12px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 2px solid rgba(255, 255, 255, 0.65);
+      height: 11px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.6);
       border-radius: 999px;
       overflow: hidden;
       margin-top: 5px;
@@ -115,23 +121,24 @@
       position: fixed;
       top: 23%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.85);
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #fde047;
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.38);
+      transform: translate(-50%, -50%) scale(0.9);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #fef08a;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.42);
       opacity: 0;
-      transition: transform 0.16s ease-out, opacity 0.28s ease-out;
+      transition: transform 0.25s ease-out, opacity 0.45s ease-out;
       pointer-events: none;
       z-index: 12;
       text-align: center;
+      max-width: 85vw;
     }
 
     #overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.62), rgba(15, 23, 42, 0.84));
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.6), rgba(15, 23, 42, 0.84));
       backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
@@ -153,7 +160,7 @@
     }
     .sub {
       color: #f8fafc;
-      max-width: 460px;
+      max-width: 470px;
       line-height: 1.6;
       margin-bottom: 24px;
       font-size: 17px;
@@ -189,6 +196,12 @@
       transition: transform 0.15s;
     }
     button.play-btn:hover { transform: scale(1.08); }
+
+    body.zen-mode .stat,
+    body.zen-mode #super-wrap {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
   </style>
 </head>
 <body>
@@ -198,14 +211,14 @@
       <div class="label">Stars</div>
       <div class="value" id="stars">0</div>
     </div>
-    <div id="joy-pill">✨ ENDLESS SKY FLOW ✨</div>
+    <div id="mind-pill">✨ SETTLING IN</div>
     <div class="stat" style="text-align:right;">
       <div class="label">Joy Score</div>
       <div class="value" id="score">0</div>
     </div>
   </div>
 
-  <div id="pop-banner">⭐ +100!</div>
+  <div id="pop-banner">Take a slow breath...</div>
 
   <div id="super-wrap">
     <div class="label" id="super-label" style="text-shadow:0 2px 6px rgba(0,0,0,0.4);">8 STARS = RAINBOW FLIGHT 🌈</div>
@@ -213,32 +226,32 @@
   </div>
 
   <div id="controls-bar">
-    <button class="icon-btn" id="mute-btn">🔊 Music</button>
-    <button class="icon-btn" id="pause-btn">⏸️ Pause</button>
+    <button class="icon-btn" id="zen-btn" title="Hide numbers [Z]">🧘 Zen</button>
+    <button class="icon-btn" id="mute-btn" title="Mute / Unmute [M]">🔊 Music</button>
+    <button class="icon-btn" id="pause-btn" title="Pause / Resume [P]">⏸️ Pause</button>
   </div>
 
   <div id="overlay">
     <h1>STAR HOPPER 3D</h1>
     <p class="sub">
-      No timers. No Game Over. Just glide through the clouds, collect <b>Golden Stars ⭐</b>, and fly through <b>Rainbow Hoops 🌈</b>!
+      Breathe, glide, and let thoughts pass. As your flight grows steady and calm, the sky clears into pure golden starlight.
     </p>
     <div class="keys">
       <div class="key"><b>← / →</b> or <b>A / D</b> Glide</div>
       <div class="key"><b>SPACE</b> Hop</div>
+      <div class="key"><b>Z</b> Zen Mode</div>
     </div>
-    <button class="play-btn" id="start-btn">START FLYING 🚀</button>
+    <button class="play-btn" id="start-btn">BEGIN FLIGHT 🚀</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- SOOTHING MUSIC-BOX & KALIMBA AUDIO ENGINE ---
     let audioCtx = null;
     let starComboNote = 0;
     let isMuted = false;
     let ambientTimer = 0;
     let ambientStep = 0;
 
-    // Gentle Pentatonic Chords (always harmonious, zero harshness)
     const AMBIENT_NOTES = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
     const STAR_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
 
@@ -247,7 +260,7 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playWarmNote(freq, duration = 0.35, gainVal = 0.08, type = 'sine') {
+    function playWarmNote(freq, duration = 0.4, gainVal = 0.08, type = 'sine') {
       if (!audioCtx || isMuted) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -256,7 +269,7 @@
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(gainVal, now + 0.02);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
       osc.connect(gain);
@@ -265,18 +278,20 @@
       osc.stop(now + duration);
     }
 
-    function playStarChime() {
+    function playStarChime(isDeepCalm) {
       const note = STAR_NOTES[starComboNote % STAR_NOTES.length];
       starComboNote++;
-      playWarmNote(note, 0.42, 0.12, 'sine');
-      playWarmNote(note * 1.5, 0.3, 0.04, 'triangle');
+      playWarmNote(note, 0.45, 0.11, 'sine');
+      if (isDeepCalm) {
+        playWarmNote(note * 1.5, 0.55, 0.045, 'triangle');
+      }
     }
 
     function playHoopChord() {
-      playWarmNote(523.25, 0.5, 0.1, 'sine');
-      setTimeout(() => playWarmNote(659.25, 0.5, 0.1, 'sine'), 65);
-      setTimeout(() => playWarmNote(783.99, 0.55, 0.1, 'sine'), 130);
-      setTimeout(() => playWarmNote(1046.50, 0.65, 0.12, 'triangle'), 195);
+      playWarmNote(523.25, 0.55, 0.09, 'sine');
+      setTimeout(() => playWarmNote(659.25, 0.55, 0.09, 'sine'), 70);
+      setTimeout(() => playWarmNote(783.99, 0.6, 0.09, 'sine'), 140);
+      setTimeout(() => playWarmNote(1046.50, 0.7, 0.11, 'triangle'), 210);
     }
 
     function playSoftJump() {
@@ -286,27 +301,25 @@
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(280, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.2);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.frequency.exponentialRampToValueAtTime(510, now + 0.22);
+      gain.gain.setValueAtTime(0.085, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.22);
+      osc.stop(now + 0.24);
     }
 
-    function playCushionPop() {
-      // Gentle playful marimba pop instead of harsh crash
-      playWarmNote(330, 0.22, 0.11, 'triangle');
-      setTimeout(() => playWarmNote(440, 0.25, 0.09, 'sine'), 55);
+    function playSingingBowl() {
+      playWarmNote(293.66, 0.9, 0.11, 'sine');
+      playWarmNote(440.00, 0.75, 0.05, 'triangle');
     }
 
-    // --- 3D PEACEFUL SKY & CLOUDS SCENE ---
     const scene = new THREE.Scene();
     const skyColor = new THREE.Color(0x60a5fa);
-    const fogColor = new THREE.Color(0x7dd3fc);
+    const fogColor = new THREE.Color(0x93c5fd);
     scene.background = skyColor;
-    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.01);
+    scene.fog = new THREE.FogExp2(0x93c5fd, 0.011);
 
     const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 180);
     camera.position.set(0, 3.3, 7.8);
@@ -322,7 +335,6 @@
     sunLight.position.set(10, 22, 14);
     scene.add(sunLight);
 
-    // --- 3 WIDE, COMFORTABLE LANES ---
     const TRACK_WIDTH = 12.6;
     const LANES = [-3.8, 0, 3.8];
 
@@ -335,7 +347,7 @@
     [-1.9, 1.9].forEach((divX) => {
       const line = new THREE.Mesh(
         new THREE.PlaneGeometry(0.12, 240),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 })
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.36 })
       );
       line.rotation.x = -Math.PI / 2;
       line.position.set(divX, 0.005, -100);
@@ -354,13 +366,28 @@
     }
 
     const railGeo = new THREE.BoxGeometry(0.3, 0.5, 240);
-    const leftRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
+    const leftRailMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.2, roughness: 0.3 });
+    const rightRailMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xfacc15, emissiveIntensity: 0.2, roughness: 0.3 });
+    const leftRail = new THREE.Mesh(railGeo, leftRailMat);
     leftRail.position.set(-TRACK_WIDTH / 2, 0.25, -100);
-    const rightRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
+    const rightRail = new THREE.Mesh(railGeo, rightRailMat);
     rightRail.position.set(TRACK_WIDTH / 2, 0.25, -100);
     scene.add(leftRail, rightRail);
 
-    // Fluffy Clouds
+    const skyStars = [];
+    const skyStarMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0 });
+    const skyStarGeo = new THREE.SphereGeometry(0.16, 6, 6);
+    for (let i = 0; i < 45; i++) {
+      const st = new THREE.Mesh(skyStarGeo, skyStarMat);
+      st.position.set(
+        (Math.random() - 0.5) * 70,
+        8 + Math.random() * 24,
+        -25 - Math.random() * 120
+      );
+      scene.add(st);
+      skyStars.push(st);
+    }
+
     const clouds = [];
     const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
     for (let i = 0; i < 28; i++) {
@@ -382,7 +409,6 @@
       clouds.push(cloudGroup);
     }
 
-    // --- FRIENDLY ROCKET SHIP + GROUND SHADOW + RAINBOW TRAIL ---
     const player = new THREE.Group();
 
     const rocketBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.2 });
@@ -419,12 +445,14 @@
     flame.position.set(0, 0, 1.18);
     player.add(flame);
 
-    const superAura = new THREE.Mesh(
-      new THREE.SphereGeometry(1.3, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28, wireframe: true })
-    );
-    superAura.visible = false;
-    player.add(superAura);
+    const peaceAuraMat = new THREE.MeshBasicMaterial({
+      color: 0xfef08a,
+      transparent: true,
+      opacity: 0.0,
+      wireframe: true
+    });
+    const peaceAura = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 16), peaceAuraMat);
+    player.add(peaceAura);
 
     player.position.set(0, 0.65, 0);
     scene.add(player);
@@ -453,7 +481,6 @@
       scene.add(seg);
       trail.push(seg);
     }
-    // 5-Pointed 3D Star Geometry
     function createStarGeometry() {
       const shape = new THREE.Shape();
       const outerR = 0.7;
@@ -479,7 +506,6 @@
     }
     const starMeshGeo = createStarGeometry();
 
-    // Confetti Sparks
     const sparks = [];
     const sparkGeo = new THREE.BoxGeometry(0.17, 0.17, 0.17);
     function emitConfetti(x, y, z, count = 14, speedMult = 1.0) {
@@ -503,16 +529,35 @@
       }
     }
 
-    // --- GAME STATE (ZERO STRESS, ENDLESS FLOW) ---
+    const DISTRACTION_WHISPERS = [
+      "Take a slow breath... let thoughts pass.",
+      "No rush... just glide gently.",
+      "Notice the sky, not the block.",
+      "Breathe in calm... drift softly.",
+      "Every moment is a fresh sky."
+    ];
+    const CALM_AFFIRMATIONS = [
+      "Your mind is quiet and clear.",
+      "Pure presence... effortless joy.",
+      "You are in peaceful flow.",
+      "Calm, steady, and light.",
+      "Nothing to chase... just enjoy the flight."
+    ];
+
     let isPlaying = false;
     let isPaused = false;
+    let isZenMode = false;
     let score = 0;
     let starsCollected = 0;
     let superCharge = 0;
     let isSuperStar = false;
     let superTimer = 0;
-    let currentWorldIdx = 0;
-    let speed = 33; // Smooth, cozy cruise speed
+
+    let calmStreakTime = 0;
+    let calmStage = 'settling';
+    let nextAffirmationTime = 22;
+
+    let speed = 33;
     let currentLane = 1;
     let playerX = 0;
     let playerY = 0.65;
@@ -538,6 +583,15 @@
         : `${8 - superCharge} MORE STARS = RAINBOW FLIGHT 🌈`;
     }
 
+    function toggleZen() {
+      isZenMode = !isZenMode;
+      document.body.classList.toggle('zen-mode', isZenMode);
+      const btn = document.getElementById('zen-btn');
+      btn.classList.toggle('active', isZenMode);
+      btn.textContent = isZenMode ? '🧘 Zen ON' : '🧘 Zen';
+      showPop(isZenMode ? '🧘 Pure Zen View' : '✨ HUD Restored', '#fef08a', 900);
+    }
+
     function toggleMute() {
       isMuted = !isMuted;
       document.getElementById('mute-btn').textContent = isMuted ? '🔇 Muted' : '🔊 Music';
@@ -548,13 +602,17 @@
       isPaused = !isPaused;
       document.getElementById('pause-btn').textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
       if (isPaused) {
-        showPop('⏸️ PAUSED', '#ffffff');
+        showPop('⏸️ PAUSED', '#ffffff', 900);
       } else {
         lastTime = performance.now();
-        showPop('✨ FLYING! ✨', '#fde047');
+        showPop('✨ GLIDING ✨', '#fde047', 700);
       }
     }
 
+    document.getElementById('zen-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleZen();
+    });
     document.getElementById('mute-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       toggleMute();
@@ -567,17 +625,18 @@
     function moveLeft() {
       if (currentLane > 0) {
         currentLane--;
-        playWarmNote(440, 0.14, 0.06, 'sine');
+        playWarmNote(440, 0.14, 0.055, 'sine');
       }
     }
     function moveRight() {
       if (currentLane < 2) {
         currentLane++;
-        playWarmNote(493.88, 0.14, 0.06, 'sine');
+        playWarmNote(493.88, 0.14, 0.055, 'sine');
       }
     }
 
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyZ') toggleZen();
       if (e.code === 'KeyM') toggleMute();
       if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
 
@@ -604,48 +663,98 @@
 
     const popBanner = document.getElementById('pop-banner');
     let popTimer = null;
-    function showPop(text, color = '#fde047', duration = 620) {
+    function showPop(text, color = '#fde047', duration = 750) {
       popBanner.textContent = text;
       popBanner.style.color = color;
       popBanner.style.opacity = '1';
-      popBanner.style.transform = 'translate(-50%, -50%) scale(1.08)';
+      popBanner.style.transform = 'translate(-50%, -50%) scale(1.04)';
       clearTimeout(popTimer);
       popTimer = setTimeout(() => {
         popBanner.style.opacity = '0';
-        popBanner.style.transform = 'translate(-50%, -50%) scale(0.85)';
+        popBanner.style.transform = 'translate(-50%, -50%) scale(0.92)';
       }, duration);
     }
 
-    // Peaceful Sky Moods cycling gently every 4,000 points
-    const WORLDS = [
-      { sky: 0x60a5fa, fog: 0x7dd3fc, road: 0x1e293b, cloud: 0xffffff, pill: '☀️ MORNING SUNSHINE' },
-      { sky: 0xfb7185, fog: 0xfda4af, road: 0x31102f, cloud: 0xffe4e6, pill: '🍭 COTTON-CANDY SUNSET' },
-      { sky: 0x312e81, fog: 0x4338ca, road: 0x0f172a, cloud: 0xc7d2fe, pill: '✨ FIREFLY STARLIGHT' }
-    ];
+    function updateMindfulMirror(dt, now) {
+      calmStreakTime += dt;
 
-    function updateWorldTheme(dt) {
-      const targetIdx = Math.floor(score / 4000) % WORLDS.length;
-      if (targetIdx !== currentWorldIdx) {
-        currentWorldIdx = targetIdx;
-        document.getElementById('joy-pill').textContent = WORLDS[targetIdx].pill;
-        showPop(WORLDS[targetIdx].pill, '#ffffff', 900);
+      const mindPill = document.getElementById('mind-pill');
+      let targetSky, targetFog, targetDensity, targetRoad, targetCloud, targetStarOpacity, targetAuraOpacity;
+
+      if (calmStreakTime < 8) {
+        if (calmStage !== 'wandering') {
+          calmStage = 'wandering';
+          mindPill.textContent = '🌿 BREATHE & SETTLE';
+          mindPill.style.borderColor = 'rgba(186, 230, 253, 0.7)';
+        }
+        targetSky = 0x7dd3fc;
+        targetFog = 0xe0f2fe;
+        targetDensity = 0.0145;
+        targetRoad = 0x334155;
+        targetCloud = 0xf8fafc;
+        targetStarOpacity = 0.0;
+        targetAuraOpacity = 0.0;
+      } else if (calmStreakTime < 22) {
+        if (calmStage !== 'settling') {
+          calmStage = 'settling';
+          mindPill.textContent = '✨ SETTLING INTO FLOW';
+          mindPill.style.borderColor = 'rgba(253, 224, 71, 0.7)';
+        }
+        targetSky = 0x38bdf8;
+        targetFog = 0x7dd3fc;
+        targetDensity = 0.0095;
+        targetRoad = 0x1e293b;
+        targetCloud = 0xffffff;
+        targetStarOpacity = 0.15;
+        targetAuraOpacity = 0.12;
+      } else {
+        if (calmStage !== 'deep') {
+          calmStage = 'deep';
+          mindPill.textContent = '🕊️ DEEP CALM & JOY';
+          mindPill.style.borderColor = 'rgba(250, 204, 21, 0.95)';
+          const line = CALM_AFFIRMATIONS[Math.floor(Math.random() * CALM_AFFIRMATIONS.length)];
+          showPop(line, '#fef08a', 2200);
+          playHoopChord();
+        }
+        targetSky = 0x1e1b4b;
+        targetFog = 0x312e81;
+        targetDensity = 0.0075;
+        targetRoad = 0x0f172a;
+        targetCloud = 0xe0e7ff;
+        targetStarOpacity = 0.85;
+        targetAuraOpacity = 0.26;
+
+        if (calmStreakTime >= nextAffirmationTime) {
+          nextAffirmationTime += 25;
+          const line = CALM_AFFIRMATIONS[Math.floor(Math.random() * CALM_AFFIRMATIONS.length)];
+          showPop(line, '#fef08a', 2200);
+        }
       }
-      const w = WORLDS[currentWorldIdx];
-      skyColor.lerp(new THREE.Color(w.sky), dt * 1.2);
-      fogColor.lerp(new THREE.Color(w.fog), dt * 1.2);
+
+      skyColor.lerp(new THREE.Color(targetSky), dt * 1.1);
+      fogColor.lerp(new THREE.Color(targetFog), dt * 1.1);
       scene.fog.color.copy(fogColor);
-      roadDeckMat.color.lerp(new THREE.Color(w.road), dt * 1.2);
-      cloudMat.color.lerp(new THREE.Color(w.cloud), dt * 1.2);
+      scene.fog.density += (targetDensity - scene.fog.density) * dt * 1.1;
+      roadDeckMat.color.lerp(new THREE.Color(targetRoad), dt * 1.1);
+      cloudMat.color.lerp(new THREE.Color(targetCloud), dt * 1.1);
+
+      skyStarMat.opacity += (targetStarOpacity - skyStarMat.opacity) * dt * 1.2;
+      if (!isSuperStar) {
+        peaceAuraMat.opacity += (targetAuraOpacity - peaceAuraMat.opacity) * dt * 1.5;
+      }
+
+      const breathWave = 0.5 + 0.5 * Math.sin(now * 0.000785);
+      leftRailMat.emissiveIntensity = 0.15 + breathWave * 0.45;
+      rightRailMat.emissiveIntensity = 0.15 + breathWave * 0.45;
     }
 
     const BLOCK_COLORS = [0xf43f5e, 0xa855f7, 0xf97316, 0xec4899];
     function spawnWave() {
-      // Mostly 1 playful block per wave so flying feels effortless & relaxing
-      const count = Math.random() < 0.28 ? 2 : 1;
+      const count = Math.random() < 0.25 ? 2 : 1;
       const chosen = [...LANES].sort(() => Math.random() - 0.5).slice(0, count);
 
       chosen.forEach((xPos, idx) => {
-        const isJumpable = Math.random() < 0.55; // Lots of fun low hurdles to hop over!
+        const isJumpable = Math.random() < 0.55;
         const height = isJumpable ? 0.92 : 2.5;
         const width = isJumpable ? 2.3 : 1.9;
         const geo = new THREE.BoxGeometry(width, height, 1.5);
@@ -679,7 +788,7 @@
     function spawnStarRibbon() {
       const laneX = LANES[Math.floor(Math.random() * LANES.length)];
       const isJumpArc = Math.random() < 0.35;
-      const starCount = 5; // Generous 5-star ribbons for maximum satisfaction!
+      const starCount = 5;
 
       for (let i = 0; i < starCount; i++) {
         const starMesh = new THREE.Mesh(starMeshGeo, starMat);
@@ -712,12 +821,12 @@
       isSuperStar = true;
       superTimer = 6.5;
       superCharge = 0;
-      superAura.visible = true;
+      peaceAuraMat.opacity = 0.34;
       rocketBodyMat.emissive.setHex(0xfacc15);
       rocketBodyMat.emissiveIntensity = 0.5;
       emitConfetti(player.position.x, player.position.y, 0, 30, 1.2);
       playHoopChord();
-      showPop('🌈 RAINBOW FLIGHT! 🌈', '#fde047', 850);
+      showPop('🌈 RAINBOW FLIGHT! 🌈', '#fde047', 950);
     }
 
     function startGame() {
@@ -730,11 +839,11 @@
       superCharge = 0;
       isSuperStar = false;
       superTimer = 0;
-      superAura.visible = false;
+      calmStreakTime = 9;
+      calmStage = 'init';
+      nextAffirmationTime = 24;
       rocketBodyMat.emissive.setHex(0x000000);
       rocketBodyMat.emissiveIntensity = 0;
-      currentWorldIdx = 0;
-      document.getElementById('joy-pill').textContent = WORLDS[0].pill;
       speed = 33;
       currentLane = 1;
       playerX = 0;
@@ -756,7 +865,6 @@
 
     document.getElementById('start-btn').addEventListener('click', startGame);
 
-    // --- MAIN ANIMATION LOOP ---
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
@@ -786,37 +894,34 @@
 
       if (isPlaying) {
         const dt = rawDt;
-        updateWorldTheme(dt);
+        updateMindfulMirror(dt, now);
 
-        // Soft soothing music-box background notes
         ambientTimer -= dt;
         if (ambientTimer <= 0) {
-          playWarmNote(AMBIENT_NOTES[ambientStep % AMBIENT_NOTES.length], 0.55, 0.028, 'sine');
+          playWarmNote(AMBIENT_NOTES[ambientStep % AMBIENT_NOTES.length], 0.6, 0.026, 'sine');
           ambientStep++;
-          ambientTimer = isSuperStar ? 0.26 : 0.38;
+          ambientTimer = isSuperStar ? 0.28 : 0.4;
         }
 
-        // Gentle, comfortable cruise speed
-        speed = Math.min(48, speed + dt * 0.25);
-        const activeSpeed = isSuperStar ? speed * 1.2 : speed;
+        speed = Math.min(46, speed + dt * 0.22);
+        const activeSpeed = isSuperStar ? speed * 1.18 : speed;
         score += activeSpeed * dt * (isSuperStar ? 1.5 : 1.0);
         document.getElementById('score').textContent = Math.floor(score);
         document.getElementById('stars').textContent = starsCollected;
 
+        peaceAura.rotation.y += dt * 1.8;
+        peaceAura.rotation.z += dt * 1.2;
+
         if (isSuperStar) {
           superTimer -= dt;
-          superAura.rotation.y += dt * 4;
-          superAura.rotation.z += dt * 3;
           if (superTimer <= 0) {
             isSuperStar = false;
-            superAura.visible = false;
             rocketBodyMat.emissive.setHex(0x000000);
             rocketBodyMat.emissiveIntensity = 0;
           }
           updateSuperHUD();
         }
 
-        // Smooth magnetic lane glide
         const targetX = LANES[currentLane];
         const prevX = playerX;
         playerX += (targetX - playerX) * Math.min(1, 15 * dt);
@@ -853,7 +958,6 @@
           player.scale.set(1, 1, 1);
         }
 
-        // Happy barrel roll when flying through a Rainbow Hoop!
         let rollBonus = 0;
         if (barrelRollTimer > 0) {
           barrelRollTimer -= dt;
@@ -893,13 +997,13 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnWave();
-          spawnTimer = 1.45;
+          spawnTimer = 1.5;
         }
 
         starTimer -= dt;
         if (starTimer <= 0) {
           spawnStarRibbon();
-          starTimer = 2.1;
+          starTimer = 2.05;
         }
 
         hoopTimer -= dt;
@@ -908,7 +1012,6 @@
           hoopTimer = 5.5 + Math.random() * 2.0;
         }
 
-        // Collect Golden Stars (generous magnetic attraction)
         for (let i = stars.length - 1; i >= 0; i--) {
           const st = stars[i];
           st.mesh.position.z += activeSpeed * dt;
@@ -927,7 +1030,7 @@
           if (dz < 1.65 && dx < 1.55 && dy < 1.65) {
             starsCollected++;
             score += 100;
-            playStarChime();
+            playStarChime(calmStage === 'deep');
             emitConfetti(st.mesh.position.x, st.mesh.position.y, st.mesh.position.z, 8);
 
             if (!isSuperStar) {
@@ -935,11 +1038,9 @@
               if (superCharge >= 8) {
                 activateSuperStar();
               } else {
-                showPop('⭐ +100!', '#fde047');
+                if (popBanner.style.opacity === '0') showPop('⭐ +100', '#fde047', 420);
                 updateSuperHUD();
               }
-            } else {
-              showPop('🌈 +100!', '#fde047');
             }
 
             scene.remove(st.mesh);
@@ -953,7 +1054,6 @@
           }
         }
 
-        // Fly Through Rainbow Hoops (Barrel Roll + Big Confetti)
         for (let i = rainbowHoops.length - 1; i >= 0; i--) {
           const hp = rainbowHoops[i];
           hp.group.position.z += activeSpeed * dt;
@@ -969,7 +1069,7 @@
             barrelRollTimer = 0.5;
             playHoopChord();
             emitConfetti(player.position.x, player.position.y + 0.5, 0, 28, 1.2);
-            showPop('🌈 WOOHOO! +300!', '#fde047', 750);
+            showPop('🌈 Effortless Joy +300', '#fde047', 950);
           }
 
           if (hp.group.position.z > 14) {
@@ -978,7 +1078,6 @@
           }
         }
 
-        // Playful Cushion Blocks (Zero Stress — they pop into confetti if touched!)
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
           obs.mesh.position.z += activeSpeed * dt;
@@ -989,13 +1088,17 @@
           const hitZ = 0.95;
 
           if (dz < hitZ && dx < hitX && (player.position.y - 0.52) < obs.height) {
-            playCushionPop();
-            emitConfetti(obs.mesh.position.x, 1.1, obs.mesh.position.z, 22, 1.1);
             if (isSuperStar) {
               score += 200;
-              showPop('🌈 SMASH +200!', '#fde047');
+              emitConfetti(obs.mesh.position.x, 1.1, obs.mesh.position.z, 20, 1.1);
+              playWarmNote(659.25, 0.25, 0.08, 'sine');
             } else {
-              showPop('☁️ BOING!', '#bae6fd');
+              calmStreakTime = 0;
+              nextAffirmationTime = 24;
+              playSingingBowl();
+              emitConfetti(obs.mesh.position.x, 1.1, obs.mesh.position.z, 18, 0.9);
+              const whisper = DISTRACTION_WHISPERS[Math.floor(Math.random() * DISTRACTION_WHISPERS.length)];
+              showPop(whisper, '#e0f2fe', 2100);
             }
             scene.remove(obs.mesh);
             obstacles.splice(i, 1);
@@ -1005,9 +1108,8 @@
           if (!obs.grazed && obs.mesh.position.z > 0.35 && dz < 2.2 && dx < obs.width * 0.5 + 1.35) {
             obs.grazed = true;
             score += 150;
-            emitConfetti(player.position.x, player.position.y, 0.3, 8);
-            playWarmNote(659.25, 0.25, 0.08, 'sine');
-            showPop('✨ SMOOTH +150!', '#38bdf8');
+            emitConfetti(player.position.x, player.position.y, 0.3, 6);
+            playWarmNote(659.25, 0.25, 0.06, 'sine');
           }
 
           if (obs.mesh.position.z > 14) {
