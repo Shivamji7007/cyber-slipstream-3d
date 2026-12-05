@@ -3,71 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CYBER SLIPSTREAM 3D</title>
+  <title>STAR HOPPER 3D</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
-      background: #04060f;
+      background: linear-gradient(180deg, #38bdf8 0%, #818cf8 100%);
       color: #fff;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
     }
     canvas { display: block; }
 
-    /* Peripheral Speed Vignette — tightens as speed climbs */
-    #speed-vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, transparent 58%, rgba(2, 4, 12, 0.78) 100%);
-      z-index: 5;
-      transition: opacity 0.2s;
-    }
-
     #hud {
       position: fixed;
-      top: 22px;
-      left: 28px;
-      right: 28px;
+      top: 18px;
+      left: 24px;
+      right: 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
       z-index: 10;
+      gap: 10px;
     }
     .stat {
-      background: rgba(8, 12, 28, 0.68);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(15, 23, 42, 0.55);
+      border: 2px solid rgba(255, 255, 255, 0.55);
       padding: 10px 18px;
-      border-radius: 10px;
+      border-radius: 16px;
       backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     }
     .label {
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      color: #fde047;
       text-transform: uppercase;
-      font-weight: 700;
+      font-weight: 800;
     }
     .value {
       font-size: 26px;
-      font-weight: 800;
-      color: #f8fafc;
+      font-weight: 900;
+      color: #ffffff;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    #hearts {
+      font-size: 22px;
+      letter-spacing: 4px;
+      margin-top: 2px;
     }
 
-    #graze-pop {
+    #pop-banner {
       position: fixed;
       top: 22%;
       left: 50%;
-      transform: translate(-50%, -50%) scale(0.9);
-      font-size: 22px;
+      transform: translate(-50%, -50%) scale(0.85);
+      font-size: 28px;
       font-weight: 900;
-      letter-spacing: 2.5px;
-      color: #38bdf8;
-      text-shadow: 0 0 16px rgba(56, 189, 248, 0.8);
+      letter-spacing: 2px;
+      color: #fde047;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
       opacity: 0;
-      transition: transform 0.12s ease-out, opacity 0.22s ease-out;
+      transition: transform 0.14s ease-out, opacity 0.24s ease-out;
       pointer-events: none;
       z-index: 12;
     }
@@ -75,7 +73,7 @@
     #overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(10, 15, 35, 0.76), rgba(4, 6, 16, 0.94));
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.72), rgba(15, 23, 42, 0.88));
       backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
@@ -86,20 +84,22 @@
       padding: 20px;
     }
     h1 {
-      font-size: clamp(34px, 5.5vw, 58px);
+      font-size: clamp(36px, 6vw, 62px);
       font-weight: 900;
-      letter-spacing: 4px;
-      background: linear-gradient(90deg, #38bdf8, #f472b6);
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35));
       margin-bottom: 10px;
     }
     .sub {
-      color: #cbd5e1;
-      max-width: 450px;
+      color: #f1f5f9;
+      max-width: 460px;
       line-height: 1.55;
-      margin-bottom: 24px;
-      font-size: 15px;
+      margin-bottom: 22px;
+      font-size: 16px;
+      font-weight: 500;
     }
     .keys {
       display: flex;
@@ -109,107 +109,97 @@
       margin-bottom: 26px;
     }
     .key {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      padding: 8px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
     }
     button {
-      background: linear-gradient(90deg, #38bdf8, #f472b6);
-      border: none;
-      color: #050714;
+      background: linear-gradient(90deg, #facc15, #fb7185);
+      border: 3px solid #fff;
+      color: #0f172a;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 19px;
       letter-spacing: 2px;
-      padding: 14px 38px;
+      padding: 15px 42px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 25px rgba(250, 204, 21, 0.45);
       transition: transform 0.15s;
     }
-    button:hover { transform: scale(1.05); }
+    button:hover { transform: scale(1.07); }
     #final-stats {
       margin-bottom: 20px;
-      font-size: 17px;
-      color: #38bdf8;
+      font-size: 19px;
+      font-weight: 800;
+      color: #fde047;
       display: none;
     }
   </style>
 </head>
 <body>
 
-  <div id="speed-vignette"></div>
-
   <div id="hud">
     <div class="stat">
-      <div class="label">Score</div>
+      <div class="label">Stars & Score</div>
       <div class="value" id="score">0</div>
     </div>
     <div class="stat" style="text-align:center;">
-      <div class="label">Flow Combo</div>
-      <div class="value" id="mult" style="color:#f472b6;">1.0x</div>
+      <div class="label">Shield Hearts</div>
+      <div id="hearts">❤️❤️❤️</div>
     </div>
     <div class="stat" style="text-align:right;">
-      <div class="label">Best</div>
+      <div class="label">Best Record</div>
       <div class="value" id="best">0</div>
     </div>
   </div>
 
-  <div id="graze-pop">CLOSE CALL +150</div>
+  <div id="pop-banner">⭐ STAR +100!</div>
 
   <div id="overlay">
-    <h1 id="title">CYBER SLIPSTREAM 3D</h1>
+    <h1 id="title">STAR HOPPER 3D</h1>
     <p class="sub" id="desc">
-      Feel every turn and near-miss. Carve past incoming monoliths at razor distance to build flow and speed.
+      Fly your Sky Rocket! Collect <b>Golden Stars ⭐</b>, hop over colorful blocks, and zoom past obstacles for bonus points!
     </p>
     <div id="final-stats"></div>
     <div class="keys">
-      <div class="key"><b>A / D</b> or <b>← / →</b> Carve</div>
-      <div class="key"><b>SPACE / W / ↑</b> Jump</div>
-      <div class="key"><b>R</b> Instant Retry</div>
+      <div class="key"><b>A / D</b> or <b>← / →</b> Steer</div>
+      <div class="key"><b>SPACE / W / ↑</b> Hop</div>
+      <div class="key"><b>R</b> Play Again</div>
     </div>
-    <button id="start-btn">IGNITE ENGINE</button>
+    <button id="start-btn">BLAST OFF! 🚀</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- TACTILE WEB AUDIO ENGINE (CONTINUOUS TURBINE + WHOOSH + THUD) ---
+    // --- CHEERFUL WEB AUDIO ENGINE ---
     let audioCtx = null;
     let engineOsc = null;
-    let engineSub = null;
     let engineGain = null;
+    let starComboNote = 0;
 
     function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       if (!engineOsc) {
         engineOsc = audioCtx.createOscillator();
-        engineSub = audioCtx.createOscillator();
         engineGain = audioCtx.createGain();
         const filter = audioCtx.createBiquadFilter();
 
-        engineOsc.type = 'sawtooth';
-        engineSub.type = 'triangle';
-        engineOsc.frequency.value = 58;
-        engineSub.frequency.value = 29;
-
+        engineOsc.type = 'triangle';
+        engineOsc.frequency.value = 72;
         filter.type = 'lowpass';
-        filter.frequency.value = 220;
-
+        filter.frequency.value = 260;
         engineGain.gain.value = 0.0;
 
         engineOsc.connect(filter);
-        engineSub.connect(filter);
         filter.connect(engineGain);
         engineGain.connect(audioCtx.destination);
-
         engineOsc.start();
-        engineSub.start();
       }
     }
 
@@ -220,11 +210,10 @@
         engineGain.gain.setTargetAtTime(0.0, now, 0.08);
         return;
       }
-      const speedRatio = Math.min((speed - 40) / 55, 1.2);
-      const baseFreq = 54 + speedRatio * 48 + Math.abs(steerAmount) * 10 + (isGrounded ? 0 : 14);
-      engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.05);
-      engineSub.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.05);
-      engineGain.gain.setTargetAtTime(0.055 + speedRatio * 0.03, now, 0.08);
+      const ratio = Math.min((speed - 36) / 45, 1.0);
+      const freq = 68 + ratio * 42 + Math.abs(steerAmount) * 10 + (isGrounded ? 0 : 18);
+      engineOsc.frequency.setTargetAtTime(freq, now, 0.05);
+      engineGain.gain.setTargetAtTime(0.045 + ratio * 0.02, now, 0.08);
     }
 
     function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.12, endMult = 1.25) {
@@ -242,22 +231,29 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    function playGrazeWhoosh(mult) {
-      // Low bass punch + rising harmonic chime
-      playTone(95, 'sine', 0.16, 0.18, 0.55);
-      playTone(420 + mult * 55, 'triangle', 0.15, 0.11, 1.3);
+    // Musical scale notes for collecting stars (Do-Re-Mi-Sol-La-Do!)
+    const STAR_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    function playStarChime() {
+      const note = STAR_NOTES[starComboNote % STAR_NOTES.length];
+      starComboNote++;
+      playTone(note, 'sine', 0.18, 0.14, 1.08);
     }
 
-    function playLandThud() {
-      playTone(85, 'sine', 0.12, 0.16, 0.4);
+    function playBoingJump() {
+      playTone(260, 'sine', 0.18, 0.13, 1.85);
     }
 
-    // --- THREE.JS SCENE ---
+    function playShieldBonk() {
+      playTone(220, 'triangle', 0.25, 0.18, 0.45);
+    }
+
+    // --- BRIGHT SKY & RAINBOW CLOUD 3D SCENE ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x04060f, 0.0125);
+    scene.background = new THREE.Color(0x60a5fa);
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.011);
 
     const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(0, 3.1, 7.6);
+    camera.position.set(0, 3.2, 7.8);
     camera.lookAt(0, 1.0, -16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -265,42 +261,39 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    // Grounded Directional + Hemisphere Lighting for Solid 3D Depth
-    scene.add(new THREE.HemisphereLight(0x7dd3fc, 0x0f172a, 0.95));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-    keyLight.position.set(8, 18, 12);
-    scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xf472b6, 0.95);
-    rimLight.position.set(-10, 6, -10);
-    scene.add(rimLight);
+    // Warm Sunny Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x38bdf8, 1.15));
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    sunLight.position.set(10, 22, 14);
+    scene.add(sunLight);
 
-    // --- TACTILE ROADWAY & CURB MARKERS ---
+    // --- COLORFUL SKY HIGHWAY ---
     const TRACK_WIDTH = 14;
     const LANES = [-4.8, -2.4, 0, 2.4, 4.8];
 
     const roadDeck = new THREE.Mesh(
       new THREE.PlaneGeometry(TRACK_WIDTH, 240),
-      new THREE.MeshStandardMaterial({ color: 0x090e21, roughness: 0.35, metalness: 0.75 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.2 })
     );
     roadDeck.rotation.x = -Math.PI / 2;
     roadDeck.position.set(0, -0.02, -100);
     scene.add(roadDeck);
 
-    // Crisp Subtle Lane Dividers
+    // Cheerful White Dashed Lane Lines
     [-3.6, -1.2, 1.2, 3.6].forEach((divX) => {
       const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.06, 240),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 })
+        new THREE.PlaneGeometry(0.1, 240),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
       );
       line.rotation.x = -Math.PI / 2;
       line.position.set(divX, 0.005, -100);
       scene.add(line);
     });
 
-    // Moving Road Chevrons / Ribbons for Real Ground Speed Feedback
+    // Moving Speed Boost Stripes on Track
     const roadStrips = [];
-    const stripGeo = new THREE.PlaneGeometry(TRACK_WIDTH - 0.6, 0.22);
-    const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14 });
+    const stripGeo = new THREE.PlaneGeometry(TRACK_WIDTH - 0.8, 0.28);
+    const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
     for (let i = 0; i < 28; i++) {
       const s = new THREE.Mesh(stripGeo, stripMat);
       s.rotation.x = -Math.PI / 2;
@@ -309,130 +302,128 @@
       roadStrips.push(s);
     }
 
-    // Solid Glowing Side Rails + Curb Posts
-    const railGeo = new THREE.BoxGeometry(0.22, 0.42, 240);
-    const railMat = new THREE.MeshStandardMaterial({
-      color: 0x1e1b4b,
-      emissive: 0xf472b6,
-      emissiveIntensity: 0.75
-    });
-    const leftRail = new THREE.Mesh(railGeo, railMat);
-    leftRail.position.set(-TRACK_WIDTH / 2, 0.21, -100);
-    const rightRail = new THREE.Mesh(railGeo, railMat);
-    rightRail.position.set(TRACK_WIDTH / 2, 0.21, -100);
+    // Rainbow Candy Side Rails
+    const railGeo = new THREE.BoxGeometry(0.28, 0.48, 240);
+    const leftRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
+    leftRail.position.set(-TRACK_WIDTH / 2, 0.24, -100);
+    const rightRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
+    rightRail.position.set(TRACK_WIDTH / 2, 0.24, -100);
     scene.add(leftRail, rightRail);
 
-    // Architectural Pillars for Peripheral Motion Parallax
-    const pillars = [];
-    const pillarGeo = new THREE.BoxGeometry(2.2, 1, 2.2);
-    for (let i = 0; i < 30; i++) {
+    // Fluffy Floating Clouds & Pastel Sky Towers along sides
+    const clouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+    for (let i = 0; i < 28; i++) {
+      const cloudGroup = new THREE.Group();
+      const puff1 = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 10), cloudMat);
+      const puff2 = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 10), cloudMat);
+      puff2.position.set(1.8, -0.3, 0.4);
+      const puff3 = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), cloudMat);
+      puff3.position.set(-1.7, -0.4, -0.3);
+      cloudGroup.add(puff1, puff2, puff3);
+
       const side = i % 2 === 0 ? -1 : 1;
-      const h = 12 + Math.random() * 24;
-      const pMat = new THREE.MeshStandardMaterial({
-        color: 0x0a0f24,
-        emissive: i % 2 === 0 ? 0x0284c7 : 0xdb2777,
-        emissiveIntensity: 0.18,
-        roughness: 0.5
-      });
-      const pillar = new THREE.Mesh(pillarGeo, pMat);
-      pillar.scale.y = h;
-      pillar.position.set(side * (TRACK_WIDTH / 2 + 6 + Math.random() * 14), h / 2 - 2, -i * 7);
-      scene.add(pillar);
-      pillars.push(pillar);
+      cloudGroup.position.set(
+        side * (TRACK_WIDTH / 2 + 6 + Math.random() * 14),
+        2 + Math.random() * 12,
+        -i * 7.5
+      );
+      scene.add(cloudGroup);
+      clouds.push(cloudGroup);
     }
 
-    // Wind / Slipstream Air Streaks
-    const windStreaks = [];
-    const streakGeo = new THREE.BoxGeometry(0.04, 0.04, 5.5);
-    const streakMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35 });
-    for (let i = 0; i < 24; i++) {
-      const st = new THREE.Mesh(streakGeo, streakMat);
-      const side = i % 2 === 0 ? -1 : 1;
-      st.position.set(side * (5.5 + Math.random() * 7), 1.2 + Math.random() * 6, -Math.random() * 130);
-      scene.add(st);
-      windStreaks.push(st);
-    }
-
-    // --- SLEEK INTERCEPTOR CRAFT + GROUND SHADOW + RIBBON TRAIL ---
+    // --- FRIENDLY SKY ROCKET SHIP + GROUND SHADOW + RAINBOW TRAIL ---
     const player = new THREE.Group();
-    const hullMat = new THREE.MeshStandardMaterial({
-      color: 0xf8fafc,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.3,
-      metalness: 0.85,
-      roughness: 0.18
-    });
 
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.54, 2.4, 4), hullMat);
-    body.rotation.x = -Math.PI / 2;
-    body.rotation.y = Math.PI / 4;
-    player.add(body);
-
-    const canopy = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.22, 0.82),
-      new THREE.MeshStandardMaterial({ color: 0x04060f, metalness: 0.95, roughness: 0.08 })
+    const rocketBody = new THREE.Mesh(
+      new THREE.ConeGeometry(0.56, 2.3, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.2 })
     );
-    canopy.position.set(0, 0.2, -0.15);
-    player.add(canopy);
+    rocketBody.rotation.x = -Math.PI / 2;
+    player.add(rocketBody);
 
-    const wings = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.06, 0.58), hullMat);
+    // Red Nose Cone Tip
+    const noseTip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.28, 0.8, 12),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25 })
+    );
+    noseTip.rotation.x = -Math.PI / 2;
+    noseTip.position.set(0, 0, -0.85);
+    player.add(noseTip);
+
+    // Blue Cockpit Window
+    const windowBubble = new THREE.Mesh(
+      new THREE.SphereGeometry(0.26, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.4 })
+    );
+    windowBubble.position.set(0, 0.26, -0.15);
+    player.add(windowBubble);
+
+    // Bright Yellow Wings
+    const wings = new THREE.Mesh(
+      new THREE.BoxGeometry(1.9, 0.1, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
+    );
     wings.position.set(0, -0.04, 0.38);
     player.add(wings);
 
-    const thruster = new THREE.Mesh(
-      new THREE.SphereGeometry(0.24, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    // Booster Flame
+    const flame = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfb923c })
     );
-    thruster.position.set(0, 0, 1.15);
-    player.add(thruster);
+    flame.position.set(0, 0, 1.15);
+    player.add(flame);
 
-    player.position.set(0, 0.62, 0);
+    player.position.set(0, 0.65, 0);
     scene.add(player);
 
-    // Grounded Contact Shadow directly beneath ship (anchors ship physically to the road)
+    // Ground Contact Shadow
     const groundShadow = new THREE.Mesh(
       new THREE.CircleGeometry(0.95, 20),
-      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.58 })
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.42 })
     );
     groundShadow.rotation.x = -Math.PI / 2;
     groundShadow.position.set(0, 0.01, 0);
     scene.add(groundShadow);
 
-    // Smooth Ribbon Trail
+    // Rainbow Ribbon Trail
+    const RAINBOW_COLORS = [0xf43f5e, 0xfb923c, 0xfacc15, 0x4ade80, 0x38bdf8, 0xa855f7];
     const TRAIL_LEN = 18;
     const trail = [];
     for (let i = 0; i < TRAIL_LEN; i++) {
       const seg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.26 * (1 - i / TRAIL_LEN), 0.05, 0.46),
+        new THREE.BoxGeometry(0.32 * (1 - i / TRAIL_LEN), 0.08, 0.46),
         new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
+          color: RAINBOW_COLORS[i % RAINBOW_COLORS.length],
           transparent: true,
-          opacity: 0.42 * (1 - i / TRAIL_LEN)
+          opacity: 0.72 * (1 - i / TRAIL_LEN)
         })
       );
-      seg.position.set(0, 0.62, i * 0.28);
+      seg.position.set(0, 0.65, i * 0.28);
       scene.add(seg);
       trail.push(seg);
     }
 
-    // Sparks
+    // Confetti & Star Sparks
     const sparks = [];
-    const sparkGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
-    function emitSparks(x, y, z, colorHex, count = 10) {
+    const sparkGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    function emitConfetti(x, y, z, count = 12) {
       for (let i = 0; i < count; i++) {
+        const colorHex = RAINBOW_COLORS[i % RAINBOW_COLORS.length];
         const mesh = new THREE.Mesh(
           sparkGeo,
           new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 })
         );
         mesh.position.set(x, y, z);
         const a = Math.random() * Math.PI * 2;
-        const spd = 4 + Math.random() * 11;
+        const spd = 4 + Math.random() * 10;
         sparks.push({
           mesh,
           vx: Math.cos(a) * spd,
-          vy: 2 + Math.random() * 7,
-          vz: Math.sin(a) * spd + 8,
-          life: 0.38
+          vy: 3 + Math.random() * 8,
+          vz: Math.sin(a) * spd + 7,
+          life: 0.45
         });
         scene.add(mesh);
       }
@@ -441,30 +432,38 @@
     // --- GAME STATE ---
     let isPlaying = false;
     let score = 0;
-    let bestScore = Number(localStorage.getItem('cyber_slipstream_clean_best') || 0);
-    let multiplier = 1.0;
-    let speed = 42;
+    let starsCollected = 0;
+    let bestScore = Number(localStorage.getItem('star_hopper_3d_best') || 0);
+    let hearts = 3;
+    let invulnTimer = 0;
+    let speed = 36; // Friendly starting pace that builds smoothly
     let playerX = 0;
     let playerVelX = 0;
-    let playerY = 0.62;
+    let playerY = 0.65;
     let playerVelY = 0;
     let isGrounded = true;
     let shakeTime = 0;
-    let hitStopTimer = 0; // Micro-freeze on razor graze for physical impact feel
+    let hitStopTimer = 0;
     let spawnTimer = 0;
+    let starTimer = 0.8;
     let camRoll = 0;
 
     const obstacles = [];
+    const stars = [];
     const keys = {};
 
     document.getElementById('best').textContent = Math.floor(bestScore);
 
+    function updateHeartsHUD() {
+      document.getElementById('hearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(3 - hearts);
+    }
+
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && isPlaying && isGrounded) {
-        playerVelY = 14.8;
+        playerVelY = 15.2;
         isGrounded = false;
-        playTone(290, 'triangle', 0.13, 0.11, 1.35);
+        playBoingJump();
       }
       if (e.code === 'KeyR' && !isPlaying) startGame();
     });
@@ -475,50 +474,51 @@
       const tx = e.touches[0].clientX;
       if (tx < window.innerWidth * 0.4) keys['ArrowLeft'] = true;
       else if (tx > window.innerWidth * 0.6) keys['ArrowRight'] = true;
-      else if (isGrounded) { playerVelY = 14.8; isGrounded = false; }
+      else if (isGrounded) { playerVelY = 15.2; isGrounded = false; playBoingJump(); }
     });
     window.addEventListener('touchend', () => {
       keys['ArrowLeft'] = false;
       keys['ArrowRight'] = false;
     });
 
-    const grazePop = document.getElementById('graze-pop');
+    const popBanner = document.getElementById('pop-banner');
     let popTimer = null;
-    function showGraze(text) {
-      grazePop.textContent = text;
-      grazePop.style.opacity = '1';
-      grazePop.style.transform = 'translate(-50%, -50%) scale(1.06)';
+    function showPop(text, color = '#fde047') {
+      popBanner.textContent = text;
+      popBanner.style.color = color;
+      popBanner.style.opacity = '1';
+      popBanner.style.transform = 'translate(-50%, -50%) scale(1.08)';
       clearTimeout(popTimer);
       popTimer = setTimeout(() => {
-        grazePop.style.opacity = '0';
-        grazePop.style.transform = 'translate(-50%, -50%) scale(0.9)';
-      }, 480);
+        popBanner.style.opacity = '0';
+        popBanner.style.transform = 'translate(-50%, -50%) scale(0.85)';
+      }, 520);
     }
 
+    const BLOCK_COLORS = [0xf43f5e, 0xa855f7, 0xf97316, 0xec4899];
     function spawnWave() {
-      const count = speed > 58 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.55 ? 1 : 2);
+      const count = speed > 52 ? 2 : (Math.random() < 0.45 ? 1 : 2);
       const chosen = [...LANES].sort(() => Math.random() - 0.5).slice(0, count);
 
-      chosen.forEach((xPos) => {
-        const isJumpable = Math.random() < 0.26;
-        const height = isJumpable ? 1.05 : 3.3;
-        const width = isJumpable ? 2.2 : 1.75;
-        const geo = new THREE.BoxGeometry(width, height, 1.7);
+      chosen.forEach((xPos, idx) => {
+        const isJumpable = Math.random() < 0.35; // More fun jumpable hurdles for kids!
+        const height = isJumpable ? 1.0 : 3.0;
+        const width = isJumpable ? 2.2 : 1.7;
+        const geo = new THREE.BoxGeometry(width, height, 1.65);
 
+        const colorHex = isJumpable ? 0x4ade80 : BLOCK_COLORS[(idx + Math.floor(Math.random() * 4)) % BLOCK_COLORS.length];
         const mesh = new THREE.Mesh(
           geo,
           new THREE.MeshStandardMaterial({
-            color: isJumpable ? 0x241f08 : 0x240a1d,
-            emissive: isJumpable ? 0xfacc15 : 0xf43f5e,
-            emissiveIntensity: 0.58,
-            metalness: 0.72,
-            roughness: 0.22
+            color: colorHex,
+            roughness: 0.3,
+            metalness: 0.15
           })
         );
 
         const outline = new THREE.LineSegments(
           new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: isJumpable ? 0xfef08a : 0xfda4af })
+          new THREE.LineBasicMaterial({ color: 0xffffff })
         );
         mesh.add(outline);
 
@@ -528,52 +528,80 @@
       });
     }
 
+    function spawnStarLine() {
+      const laneX = LANES[Math.floor(Math.random() * LANES.length)];
+      const isJumpArc = Math.random() < 0.35;
+      const starGeo = new THREE.OctahedronGeometry(0.55, 0);
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.45,
+        roughness: 0.2,
+        metalness: 0.6
+      });
+
+      // Spawn a satisfying 3-star trail
+      for (let i = 0; i < 3; i++) {
+        const starMesh = new THREE.Mesh(starGeo, starMat);
+        const yPos = isJumpArc ? (i === 1 ? 2.4 : 1.35) : 0.95;
+        starMesh.position.set(laneX, yPos, -145 - i * 4.5);
+        scene.add(starMesh);
+        stars.push({ mesh: starMesh });
+      }
+    }
+
     function startGame() {
       initAudio();
       isPlaying = true;
       score = 0;
-      multiplier = 1.0;
-      speed = 42;
+      starsCollected = 0;
+      starComboNote = 0;
+      hearts = 3;
+      invulnTimer = 0;
+      speed = 36;
       playerX = 0;
       playerVelX = 0;
-      playerY = 0.62;
+      playerY = 0.65;
       playerVelY = 0;
       isGrounded = true;
       hitStopTimer = 0;
-      spawnTimer = 0;
+      spawnTimer = 0.4;
+      starTimer = 0.6;
       player.visible = true;
       groundShadow.visible = true;
-      trail.forEach(t => { t.visible = true; t.position.set(0, 0.62, 0); });
+      trail.forEach(t => { t.visible = true; t.position.set(0, 0.65, 0); });
+      updateHeartsHUD();
 
       obstacles.forEach(o => scene.remove(o.mesh));
       obstacles.length = 0;
+      stars.forEach(s => scene.remove(s.mesh));
+      stars.length = 0;
 
       document.getElementById('overlay').style.display = 'none';
-      playTone(440, 'sine', 0.15, 0.12);
+      playTone(523.25, 'sine', 0.16, 0.14, 1.3);
     }
 
     function gameOver() {
       isPlaying = false;
       shakeTime = 0.38;
-      updateEngineSound(42, 0, true, false);
-      playTone(125, 'sawtooth', 0.38, 0.24, 0.22);
-      emitSparks(player.position.x, player.position.y, 0, 0x38bdf8, 24);
-      emitSparks(player.position.x, player.position.y, 0, 0xf472b6, 20);
+      updateEngineSound(36, 0, true, false);
+      playTone(180, 'triangle', 0.38, 0.22, 0.35);
+      emitConfetti(player.position.x, player.position.y, 0, 28);
       player.visible = false;
       groundShadow.visible = false;
       trail.forEach(t => t.visible = false);
 
       if (score > bestScore) {
         bestScore = Math.floor(score);
-        localStorage.setItem('cyber_slipstream_clean_best', bestScore);
+        localStorage.setItem('star_hopper_3d_best', bestScore);
         document.getElementById('best').textContent = bestScore;
       }
-      document.getElementById('title').textContent = 'GAME OVER';
-      document.getElementById('desc').textContent = 'Press R or click below to jump straight back in.';
+      document.getElementById('title').textContent = 'GREAT FLIGHT!';
+      document.getElementById('desc').textContent = 'Awesome flying! Press R or tap below to blast off again.';
       const stats = document.getElementById('final-stats');
       stats.style.display = 'block';
-      stats.innerHTML = `SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; PEAK FLOW: <b>${multiplier.toFixed(1)}x</b>`;
-      document.getElementById('start-btn').textContent = 'RETRY [R]';
+      stats.innerHTML = `SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; STARS COLLECTED: <b>⭐ ${starsCollected}</b>`;
+      document.getElementById('start-btn').textContent = 'FLY AGAIN! 🚀 [R]';
       document.getElementById('overlay').style.display = 'flex';
     }
 
@@ -586,7 +614,6 @@
       const rawDt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Update sparks regardless of hitstop
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         s.life -= rawDt;
@@ -594,7 +621,9 @@
         s.mesh.position.x += s.vx * rawDt;
         s.mesh.position.y += s.vy * rawDt;
         s.mesh.position.z += s.vz * rawDt;
-        s.mesh.material.opacity = Math.max(0, s.life / 0.38);
+        s.mesh.rotation.x += rawDt * 6;
+        s.mesh.rotation.y += rawDt * 6;
+        s.mesh.material.opacity = Math.max(0, s.life / 0.45);
         if (s.life <= 0) {
           scene.remove(s.mesh);
           sparks.splice(i, 1);
@@ -602,7 +631,6 @@
       }
 
       if (isPlaying) {
-        // Micro hit-stop (30ms freeze on graze) gives physical impact weight
         if (hitStopTimer > 0) {
           hitStopTimer -= rawDt;
           renderer.render(scene, camera);
@@ -610,19 +638,18 @@
         }
 
         const dt = rawDt;
-        speed += dt * 1.12;
-        score += speed * dt * multiplier;
+        speed = Math.min(68, speed + dt * 0.72); // Capped max speed so kids can keep up!
+        score += speed * dt * 0.8;
         document.getElementById('score').textContent = Math.floor(score);
-        document.getElementById('mult').textContent = multiplier.toFixed(1) + 'x';
 
-        // Dynamic FOV + Speed Vignette
-        const speedNorm = Math.min((speed - 42) / 50, 1.0);
-        const targetFov = 64 + speedNorm * 22;
-        camera.fov += (targetFov - camera.fov) * 6 * dt;
-        camera.updateProjectionMatrix();
-        document.getElementById('speed-vignette').style.opacity = 0.45 + speedNorm * 0.55;
+        if (invulnTimer > 0) {
+          invulnTimer -= dt;
+          player.visible = Math.floor(now * 0.02) % 2 === 0;
+        } else {
+          player.visible = true;
+        }
 
-        // Tactile Steering with Weight & Grip
+        // Steering
         const left = keys['ArrowLeft'] || keys['KeyA'];
         const right = keys['ArrowRight'] || keys['KeyD'];
         const dir = (right ? 1 : 0) - (left ? 1 : 0);
@@ -637,35 +664,33 @@
 
         updateEngineSound(speed, playerVelX / 18, isGrounded, true);
 
-        // Jump & Ground Landing Thud
+        // Jump & Landing
         if (!isGrounded) {
-          playerVelY -= 40 * dt;
+          playerVelY -= 38 * dt;
           playerY += playerVelY * dt;
-          if (playerY <= 0.62) {
-            playerY = 0.62;
+          if (playerY <= 0.65) {
+            playerY = 0.65;
             playerVelY = 0;
             isGrounded = true;
-            shakeTime = 0.05;
-            playLandThud();
-            emitSparks(playerX, 0.08, 0.3, 0x38bdf8, 6);
+            shakeTime = 0.04;
+            emitConfetti(playerX, 0.1, 0.3, 6);
           }
         }
 
-        // Subtle hover vibration when grounded
-        const hoverBob = isGrounded ? Math.sin(now * 0.025) * 0.025 : 0;
+        const hoverBob = isGrounded ? Math.sin(now * 0.022) * 0.03 : 0;
         player.position.set(playerX, playerY + hoverBob, 0);
         player.rotation.z = -playerVelX * 0.052;
-        player.rotation.x = isGrounded ? -0.03 : playerVelY * 0.026;
-        thruster.scale.setScalar(0.92 + Math.sin(now * 0.045) * 0.22);
+        player.rotation.x = isGrounded ? -0.02 : playerVelY * 0.026;
+        flame.scale.setScalar(0.9 + Math.sin(now * 0.045) * 0.25);
 
-        // Anchor Contact Shadow to Road under Ship
-        const heightOffset = Math.max(0, playerY - 0.62);
+        // Contact Shadow
+        const heightOffset = Math.max(0, playerY - 0.65);
         groundShadow.position.set(playerX, 0.01, 0);
         const shadowScale = Math.max(0.45, 1.0 - heightOffset * 0.16);
         groundShadow.scale.setScalar(shadowScale);
-        groundShadow.material.opacity = 0.58 * shadowScale;
+        groundShadow.material.opacity = 0.42 * shadowScale;
 
-        // Trail update
+        // Rainbow Ribbon Trail
         for (let i = TRAIL_LEN - 1; i > 0; i--) {
           trail[i].position.x = trail[i - 1].position.x;
           trail[i].position.y = trail[i - 1].position.y;
@@ -675,53 +700,95 @@
         trail[0].position.set(playerX, playerY + hoverBob, 1.12);
         trail[0].rotation.z = player.rotation.z;
 
-        // Scroll Road Strips, Pillars & Wind Streaks
+        // Scroll Road & Fluffy Clouds
         for (let i = 0; i < roadStrips.length; i++) {
           roadStrips[i].position.z += speed * dt;
           if (roadStrips[i].position.z > 10) roadStrips[i].position.z -= 28 * 8.5;
         }
-        for (let i = 0; i < pillars.length; i++) {
-          pillars[i].position.z += speed * dt * 0.85;
-          if (pillars[i].position.z > 20) pillars[i].position.z = -190;
-        }
-        for (let i = 0; i < windStreaks.length; i++) {
-          windStreaks[i].position.z += speed * dt * 1.65;
-          windStreaks[i].scale.z = 0.7 + speedNorm * 1.3;
-          if (windStreaks[i].position.z > 14) windStreaks[i].position.z = -130;
+        for (let i = 0; i < clouds.length; i++) {
+          clouds[i].position.z += speed * dt * 0.75;
+          if (clouds[i].position.z > 22) clouds[i].position.z = -190;
         }
 
-        // Spawn obstacles
+        // Spawn Waves & Golden Stars
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnWave();
-          spawnTimer = Math.max(0.35, 1.0 - (speed - 42) * 0.011);
+          spawnTimer = Math.max(0.55, 1.25 - (speed - 36) * 0.014);
         }
 
-        // Obstacle collision & Razor Near-Miss Graze
+        starTimer -= dt;
+        if (starTimer <= 0) {
+          spawnStarLine();
+          starTimer = 2.1 + Math.random() * 1.1;
+        }
+
+        // Collect Golden Stars
+        for (let i = stars.length - 1; i >= 0; i--) {
+          const st = stars[i];
+          st.mesh.position.z += speed * dt;
+          st.mesh.rotation.y += dt * 4.5;
+
+          const dx = Math.abs(player.position.x - st.mesh.position.x);
+          const dy = Math.abs(player.position.y - st.mesh.position.y);
+          const dz = Math.abs(player.position.z - st.mesh.position.z);
+
+          if (dz < 1.4 && dx < 1.25 && dy < 1.35) {
+            starsCollected++;
+            score += 100;
+            playStarChime();
+            emitConfetti(st.mesh.position.x, st.mesh.position.y, st.mesh.position.z, 8);
+            showPop('⭐ STAR +100!', '#fde047');
+            scene.remove(st.mesh);
+            stars.splice(i, 1);
+            continue;
+          }
+
+          if (st.mesh.position.z > 14) {
+            scene.remove(st.mesh);
+            stars.splice(i, 1);
+          }
+        }
+
+        // Obstacles + 3-Heart Forgiving Shield + Close-Call Bonus
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
           obs.mesh.position.z += speed * dt;
 
           const dx = Math.abs(player.position.x - obs.mesh.position.x);
           const dz = Math.abs(player.position.z - obs.mesh.position.z);
-          const hitX = obs.width * 0.5 + 0.42;
-          const hitZ = 1.12;
+          const hitX = obs.width * 0.5 + 0.4;
+          const hitZ = 1.1;
 
           if (dz < hitZ && dx < hitX && (player.position.y - 0.45) < obs.height) {
-            gameOver();
-            break;
+            if (invulnTimer <= 0) {
+              hearts--;
+              updateHeartsHUD();
+              shakeTime = 0.25;
+              playShieldBonk();
+              emitConfetti(obs.mesh.position.x, 1.2, obs.mesh.position.z, 18);
+              scene.remove(obs.mesh);
+              obstacles.splice(i, 1);
+
+              if (hearts <= 0) {
+                gameOver();
+                break;
+              } else {
+                invulnTimer = 1.5;
+                showPop('🛡️ SHIELD BOUNCE!', '#fb7185');
+                continue;
+              }
+            }
           }
 
           if (!obs.grazed && obs.mesh.position.z > 0.35 && dz < 2.2 && dx < hitX + 1.15) {
             obs.grazed = true;
-            multiplier = Math.min(multiplier + 0.5, 10.0);
-            const bonus = Math.floor(150 * multiplier);
-            score += bonus;
-            shakeTime = 0.08;
-            hitStopTimer = 0.028; // Tactile micro-freeze on razor graze
-            emitSparks(player.position.x, player.position.y, 0.3, 0x38bdf8, 12);
-            playGrazeWhoosh(multiplier);
-            showGraze(`CLOSE CALL +${bonus}`);
+            score += 150;
+            shakeTime = 0.06;
+            hitStopTimer = 0.022;
+            emitConfetti(player.position.x, player.position.y, 0.3, 10);
+            playTone(660, 'sine', 0.14, 0.12, 1.35);
+            showPop('WOAH! CLOSE +150!', '#38bdf8');
           }
 
           if (obs.mesh.position.z > 14) {
@@ -731,19 +798,19 @@
         }
       }
 
-      // Physical Camera Tracking + Turn Roll Lean
+      // Camera tracking
       let sx = 0, sy = 0;
       if (shakeTime > 0) {
         shakeTime -= rawDt;
-        sx = (Math.random() - 0.5) * 0.36;
-        sy = (Math.random() - 0.5) * 0.36;
+        sx = (Math.random() - 0.5) * 0.32;
+        sy = (Math.random() - 0.5) * 0.32;
       }
-      const targetRoll = -playerVelX * 0.0045;
+      const targetRoll = -playerVelX * 0.0042;
       camRoll += (targetRoll - camRoll) * 8 * rawDt;
       camera.rotation.z = camRoll;
 
       camera.position.x += (playerX * 0.48 - camera.position.x) * 9 * rawDt + sx;
-      camera.position.y += (3.1 + (playerY - 0.62) * 0.38 - camera.position.y) * 9 * rawDt + sy;
+      camera.position.y += (3.2 + (playerY - 0.65) * 0.38 - camera.position.y) * 9 * rawDt + sy;
 
       renderer.render(scene, camera);
     }
