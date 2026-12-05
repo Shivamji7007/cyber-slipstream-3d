@@ -7,14 +7,23 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
-      background: #050714;
+      background: #04060f;
       color: #fff;
       font-family: 'Segoe UI', system-ui, sans-serif;
       overflow: hidden;
     }
     canvas { display: block; }
 
-    /* Minimal, clean HUD */
+    /* Peripheral Speed Vignette — tightens as speed climbs */
+    #speed-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 58%, rgba(2, 4, 12, 0.78) 100%);
+      z-index: 5;
+      transition: opacity 0.2s;
+    }
+
     #hud {
       position: fixed;
       top: 22px;
@@ -27,11 +36,11 @@
       z-index: 10;
     }
     .stat {
-      background: rgba(8, 12, 28, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(8, 12, 28, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       padding: 10px 18px;
       border-radius: 10px;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
     }
     .label {
       font-size: 10px;
@@ -47,29 +56,27 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Subtle floating graze indicator */
     #graze-pop {
       position: fixed;
       top: 22%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.9);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 2px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
       color: #38bdf8;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.8);
       opacity: 0;
-      transition: transform 0.14s ease-out, opacity 0.25s ease-out;
+      transition: transform 0.12s ease-out, opacity 0.22s ease-out;
       pointer-events: none;
       z-index: 12;
     }
 
-    /* Clean Start / Game Over Overlay */
     #overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(10, 15, 35, 0.78), rgba(4, 6, 16, 0.94));
-      backdrop-filter: blur(5px);
+      background: radial-gradient(circle at center, rgba(10, 15, 35, 0.76), rgba(4, 6, 16, 0.94));
+      backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -89,7 +96,7 @@
     }
     .sub {
       color: #cbd5e1;
-      max-width: 440px;
+      max-width: 450px;
       line-height: 1.55;
       margin-bottom: 24px;
       font-size: 15px;
@@ -116,10 +123,10 @@
       font-weight: 900;
       font-size: 16px;
       letter-spacing: 2px;
-      padding: 14px 36px;
+      padding: 14px 38px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
       transition: transform 0.15s;
     }
     button:hover { transform: scale(1.05); }
@@ -133,13 +140,15 @@
 </head>
 <body>
 
+  <div id="speed-vignette"></div>
+
   <div id="hud">
     <div class="stat">
       <div class="label">Score</div>
       <div class="value" id="score">0</div>
     </div>
     <div class="stat" style="text-align:center;">
-      <div class="label">Combo</div>
+      <div class="label">Flow Combo</div>
       <div class="value" id="mult" style="color:#f472b6;">1.0x</div>
     </div>
     <div class="stat" style="text-align:right;">
@@ -148,31 +157,77 @@
     </div>
   </div>
 
-  <div id="graze-pop">GRAZE +150</div>
+  <div id="graze-pop">CLOSE CALL +150</div>
 
   <div id="overlay">
     <h1 id="title">CYBER SLIPSTREAM 3D</h1>
     <p class="sub" id="desc">
-      Pure speed. Dodge incoming monoliths—graze close to stack your multiplier and chase a new record.
+      Feel every turn and near-miss. Carve past incoming monoliths at razor distance to build flow and speed.
     </p>
     <div id="final-stats"></div>
     <div class="keys">
-      <div class="key"><b>A / D</b> or <b>← / →</b> Steer</div>
-      <div class="key"><b>SPACE / W / ↑</b> Hop</div>
+      <div class="key"><b>A / D</b> or <b>← / →</b> Carve</div>
+      <div class="key"><b>SPACE / W / ↑</b> Jump</div>
       <div class="key"><b>R</b> Instant Retry</div>
     </div>
-    <button id="start-btn">PLAY</button>
+    <button id="start-btn">IGNITE ENGINE</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- CLEAN SYNTH AUDIO ---
+    // --- TACTILE WEB AUDIO ENGINE (CONTINUOUS TURBINE + WHOOSH + THUD) ---
     let audioCtx = null;
+    let engineOsc = null;
+    let engineSub = null;
+    let engineGain = null;
+
     function initAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
       if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (!engineOsc) {
+        engineOsc = audioCtx.createOscillator();
+        engineSub = audioCtx.createOscillator();
+        engineGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        engineOsc.type = 'sawtooth';
+        engineSub.type = 'triangle';
+        engineOsc.frequency.value = 58;
+        engineSub.frequency.value = 29;
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 220;
+
+        engineGain.gain.value = 0.0;
+
+        engineOsc.connect(filter);
+        engineSub.connect(filter);
+        filter.connect(engineGain);
+        engineGain.connect(audioCtx.destination);
+
+        engineOsc.start();
+        engineSub.start();
+      }
     }
-    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.1, endMult = 1.25) {
+
+    function updateEngineSound(speed, steerAmount, isGrounded, active) {
+      if (!audioCtx || !engineGain) return;
+      const now = audioCtx.currentTime;
+      if (!active) {
+        engineGain.gain.setTargetAtTime(0.0, now, 0.08);
+        return;
+      }
+      const speedRatio = Math.min((speed - 40) / 55, 1.2);
+      const baseFreq = 54 + speedRatio * 48 + Math.abs(steerAmount) * 10 + (isGrounded ? 0 : 14);
+      engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.05);
+      engineSub.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.05);
+      engineGain.gain.setTargetAtTime(0.055 + speedRatio * 0.03, now, 0.08);
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.12, endMult = 1.25) {
       if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -187,99 +242,140 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
+    function playGrazeWhoosh(mult) {
+      // Low bass punch + rising harmonic chime
+      playTone(95, 'sine', 0.16, 0.18, 0.55);
+      playTone(420 + mult * 55, 'triangle', 0.15, 0.11, 1.3);
+    }
+
+    function playLandThud() {
+      playTone(85, 'sine', 0.12, 0.16, 0.4);
+    }
+
     // --- THREE.JS SCENE ---
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050714, 0.013);
+    scene.fog = new THREE.FogExp2(0x04060f, 0.0125);
 
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(0, 3.4, 8.2);
-    camera.lookAt(0, 1.1, -16);
+    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 3.1, 7.6);
+    camera.lookAt(0, 1.0, -16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    // Balanced Studio-Neon Lighting
-    scene.add(new THREE.AmbientLight(0x64748b, 1.1));
-    const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
-    keyLight.position.set(6, 15, 10);
+    // Grounded Directional + Hemisphere Lighting for Solid 3D Depth
+    scene.add(new THREE.HemisphereLight(0x7dd3fc, 0x0f172a, 0.95));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(8, 18, 12);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0xf472b6, 1.1);
-    rimLight.position.set(-8, 8, -12);
+    const rimLight = new THREE.DirectionalLight(0xf472b6, 0.95);
+    rimLight.position.set(-10, 6, -10);
     scene.add(rimLight);
 
-    // --- CLEAN REFLECTIVE HIGHWAY ---
+    // --- TACTILE ROADWAY & CURB MARKERS ---
     const TRACK_WIDTH = 14;
     const LANES = [-4.8, -2.4, 0, 2.4, 4.8];
 
-    const baseDeck = new THREE.Mesh(
+    const roadDeck = new THREE.Mesh(
       new THREE.PlaneGeometry(TRACK_WIDTH, 240),
-      new THREE.MeshStandardMaterial({ color: 0x090d1f, roughness: 0.25, metalness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: 0x090e21, roughness: 0.35, metalness: 0.75 })
     );
-    baseDeck.rotation.x = -Math.PI / 2;
-    baseDeck.position.set(0, -0.02, -100);
-    scene.add(baseDeck);
+    roadDeck.rotation.x = -Math.PI / 2;
+    roadDeck.position.set(0, -0.02, -100);
+    scene.add(roadDeck);
 
-    const gridFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(TRACK_WIDTH, 240, 14, 48),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.18 })
-    );
-    gridFloor.rotation.x = -Math.PI / 2;
-    gridFloor.position.z = -100;
-    scene.add(gridFloor);
+    // Crisp Subtle Lane Dividers
+    [-3.6, -1.2, 1.2, 3.6].forEach((divX) => {
+      const line = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.06, 240),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16 })
+      );
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(divX, 0.005, -100);
+      scene.add(line);
+    });
 
-    // Sleek Side Rails
-    const railGeo = new THREE.BoxGeometry(0.18, 0.45, 240);
-    const railMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
+    // Moving Road Chevrons / Ribbons for Real Ground Speed Feedback
+    const roadStrips = [];
+    const stripGeo = new THREE.PlaneGeometry(TRACK_WIDTH - 0.6, 0.22);
+    const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14 });
+    for (let i = 0; i < 28; i++) {
+      const s = new THREE.Mesh(stripGeo, stripMat);
+      s.rotation.x = -Math.PI / 2;
+      s.position.set(0, 0.004, -i * 8.5);
+      scene.add(s);
+      roadStrips.push(s);
+    }
+
+    // Solid Glowing Side Rails + Curb Posts
+    const railGeo = new THREE.BoxGeometry(0.22, 0.42, 240);
+    const railMat = new THREE.MeshStandardMaterial({
+      color: 0x1e1b4b,
+      emissive: 0xf472b6,
+      emissiveIntensity: 0.75
+    });
     const leftRail = new THREE.Mesh(railGeo, railMat);
-    leftRail.position.set(-TRACK_WIDTH / 2, 0.22, -100);
+    leftRail.position.set(-TRACK_WIDTH / 2, 0.21, -100);
     const rightRail = new THREE.Mesh(railGeo, railMat);
-    rightRail.position.set(TRACK_WIDTH / 2, 0.22, -100);
+    rightRail.position.set(TRACK_WIDTH / 2, 0.21, -100);
     scene.add(leftRail, rightRail);
 
-    // Minimalist Background Pillars for Depth & Speed Feel
+    // Architectural Pillars for Peripheral Motion Parallax
     const pillars = [];
     const pillarGeo = new THREE.BoxGeometry(2.2, 1, 2.2);
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < 30; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const h = 10 + Math.random() * 24;
+      const h = 12 + Math.random() * 24;
       const pMat = new THREE.MeshStandardMaterial({
-        color: 0x0b1026,
-        emissive: i % 2 === 0 ? 0x0ea5e9 : 0xec4899,
-        emissiveIntensity: 0.16,
+        color: 0x0a0f24,
+        emissive: i % 2 === 0 ? 0x0284c7 : 0xdb2777,
+        emissiveIntensity: 0.18,
         roughness: 0.5
       });
       const pillar = new THREE.Mesh(pillarGeo, pMat);
       pillar.scale.y = h;
-      pillar.position.set(side * (TRACK_WIDTH / 2 + 6 + Math.random() * 14), h / 2 - 2, -i * 6.5);
+      pillar.position.set(side * (TRACK_WIDTH / 2 + 6 + Math.random() * 14), h / 2 - 2, -i * 7);
       scene.add(pillar);
       pillars.push(pillar);
     }
 
-    // --- SLEEK INTERCEPTOR CRAFT + SMOOTH TRAIL ---
+    // Wind / Slipstream Air Streaks
+    const windStreaks = [];
+    const streakGeo = new THREE.BoxGeometry(0.04, 0.04, 5.5);
+    const streakMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35 });
+    for (let i = 0; i < 24; i++) {
+      const st = new THREE.Mesh(streakGeo, streakMat);
+      const side = i % 2 === 0 ? -1 : 1;
+      st.position.set(side * (5.5 + Math.random() * 7), 1.2 + Math.random() * 6, -Math.random() * 130);
+      scene.add(st);
+      windStreaks.push(st);
+    }
+
+    // --- SLEEK INTERCEPTOR CRAFT + GROUND SHADOW + RIBBON TRAIL ---
     const player = new THREE.Group();
     const hullMat = new THREE.MeshStandardMaterial({
       color: 0xf8fafc,
       emissive: 0x38bdf8,
-      emissiveIntensity: 0.35,
+      emissiveIntensity: 0.3,
       metalness: 0.85,
-      roughness: 0.2
+      roughness: 0.18
     });
 
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.4, 4), hullMat);
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.54, 2.4, 4), hullMat);
     body.rotation.x = -Math.PI / 2;
     body.rotation.y = Math.PI / 4;
     player.add(body);
 
     const canopy = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.22, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x050714, metalness: 0.9, roughness: 0.1 })
+      new THREE.BoxGeometry(0.32, 0.22, 0.82),
+      new THREE.MeshStandardMaterial({ color: 0x04060f, metalness: 0.95, roughness: 0.08 })
     );
     canopy.position.set(0, 0.2, -0.15);
     player.add(canopy);
 
-    const wings = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.06, 0.6), hullMat);
+    const wings = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.06, 0.58), hullMat);
     wings.position.set(0, -0.04, 0.38);
     player.add(wings);
 
@@ -290,29 +386,38 @@
     thruster.position.set(0, 0, 1.15);
     player.add(thruster);
 
-    player.position.set(0, 0.65, 0);
+    player.position.set(0, 0.62, 0);
     scene.add(player);
 
-    // Clean Motion Trail
+    // Grounded Contact Shadow directly beneath ship (anchors ship physically to the road)
+    const groundShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.95, 20),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.58 })
+    );
+    groundShadow.rotation.x = -Math.PI / 2;
+    groundShadow.position.set(0, 0.01, 0);
+    scene.add(groundShadow);
+
+    // Smooth Ribbon Trail
     const TRAIL_LEN = 18;
     const trail = [];
     for (let i = 0; i < TRAIL_LEN; i++) {
       const seg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.28 * (1 - i / TRAIL_LEN), 0.05, 0.48),
+        new THREE.BoxGeometry(0.26 * (1 - i / TRAIL_LEN), 0.05, 0.46),
         new THREE.MeshBasicMaterial({
           color: 0x38bdf8,
           transparent: true,
           opacity: 0.42 * (1 - i / TRAIL_LEN)
         })
       );
-      seg.position.set(0, 0.65, i * 0.3);
+      seg.position.set(0, 0.62, i * 0.28);
       scene.add(seg);
       trail.push(seg);
     }
 
-    // Subtle Sparks on Graze / Crash
+    // Sparks
     const sparks = [];
-    const sparkGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+    const sparkGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
     function emitSparks(x, y, z, colorHex, count = 10) {
       for (let i = 0; i < count; i++) {
         const mesh = new THREE.Mesh(
@@ -321,13 +426,13 @@
         );
         mesh.position.set(x, y, z);
         const a = Math.random() * Math.PI * 2;
-        const spd = 4 + Math.random() * 10;
+        const spd = 4 + Math.random() * 11;
         sparks.push({
           mesh,
           vx: Math.cos(a) * spd,
           vy: 2 + Math.random() * 7,
           vz: Math.sin(a) * spd + 8,
-          life: 0.4
+          life: 0.38
         });
         scene.add(mesh);
       }
@@ -341,11 +446,13 @@
     let speed = 42;
     let playerX = 0;
     let playerVelX = 0;
-    let playerY = 0.65;
+    let playerY = 0.62;
     let playerVelY = 0;
     let isGrounded = true;
     let shakeTime = 0;
+    let hitStopTimer = 0; // Micro-freeze on razor graze for physical impact feel
     let spawnTimer = 0;
+    let camRoll = 0;
 
     const obstacles = [];
     const keys = {};
@@ -355,9 +462,9 @@
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
       if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && isPlaying && isGrounded) {
-        playerVelY = 14.5;
+        playerVelY = 14.8;
         isGrounded = false;
-        playTone(320, 'triangle', 0.12, 0.1);
+        playTone(290, 'triangle', 0.13, 0.11, 1.35);
       }
       if (e.code === 'KeyR' && !isPlaying) startGame();
     });
@@ -368,7 +475,7 @@
       const tx = e.touches[0].clientX;
       if (tx < window.innerWidth * 0.4) keys['ArrowLeft'] = true;
       else if (tx > window.innerWidth * 0.6) keys['ArrowRight'] = true;
-      else if (isGrounded) { playerVelY = 14.5; isGrounded = false; }
+      else if (isGrounded) { playerVelY = 14.8; isGrounded = false; }
     });
     window.addEventListener('touchend', () => {
       keys['ArrowLeft'] = false;
@@ -380,12 +487,12 @@
     function showGraze(text) {
       grazePop.textContent = text;
       grazePop.style.opacity = '1';
-      grazePop.style.transform = 'translate(-50%, -50%) scale(1.05)';
+      grazePop.style.transform = 'translate(-50%, -50%) scale(1.06)';
       clearTimeout(popTimer);
       popTimer = setTimeout(() => {
         grazePop.style.opacity = '0';
         grazePop.style.transform = 'translate(-50%, -50%) scale(0.9)';
-      }, 500);
+      }, 480);
     }
 
     function spawnWave() {
@@ -401,15 +508,14 @@
         const mesh = new THREE.Mesh(
           geo,
           new THREE.MeshStandardMaterial({
-            color: isJumpable ? 0x1e1b08 : 0x1f0919,
+            color: isJumpable ? 0x241f08 : 0x240a1d,
             emissive: isJumpable ? 0xfacc15 : 0xf43f5e,
-            emissiveIntensity: 0.55,
-            metalness: 0.7,
-            roughness: 0.25
+            emissiveIntensity: 0.58,
+            metalness: 0.72,
+            roughness: 0.22
           })
         );
 
-        // Clean glowing edge outline for high visual clarity
         const outline = new THREE.LineSegments(
           new THREE.EdgesGeometry(geo),
           new THREE.LineBasicMaterial({ color: isJumpable ? 0xfef08a : 0xfda4af })
@@ -430,27 +536,31 @@
       speed = 42;
       playerX = 0;
       playerVelX = 0;
-      playerY = 0.65;
+      playerY = 0.62;
       playerVelY = 0;
       isGrounded = true;
+      hitStopTimer = 0;
       spawnTimer = 0;
       player.visible = true;
-      trail.forEach(t => { t.visible = true; t.position.set(0, 0.65, 0); });
+      groundShadow.visible = true;
+      trail.forEach(t => { t.visible = true; t.position.set(0, 0.62, 0); });
 
       obstacles.forEach(o => scene.remove(o.mesh));
       obstacles.length = 0;
 
       document.getElementById('overlay').style.display = 'none';
-      playTone(440, 'sine', 0.15, 0.1);
+      playTone(440, 'sine', 0.15, 0.12);
     }
 
     function gameOver() {
       isPlaying = false;
-      shakeTime = 0.35;
-      playTone(130, 'sawtooth', 0.35, 0.22, 0.25);
-      emitSparks(player.position.x, player.position.y, 0, 0x38bdf8, 22);
-      emitSparks(player.position.x, player.position.y, 0, 0xf472b6, 18);
+      shakeTime = 0.38;
+      updateEngineSound(42, 0, true, false);
+      playTone(125, 'sawtooth', 0.38, 0.24, 0.22);
+      emitSparks(player.position.x, player.position.y, 0, 0x38bdf8, 24);
+      emitSparks(player.position.x, player.position.y, 0, 0xf472b6, 20);
       player.visible = false;
+      groundShadow.visible = false;
       trail.forEach(t => t.visible = false);
 
       if (score > bestScore) {
@@ -462,7 +572,7 @@
       document.getElementById('desc').textContent = 'Press R or click below to jump straight back in.';
       const stats = document.getElementById('final-stats');
       stats.style.display = 'block';
-      stats.innerHTML = `SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; PEAK COMBO: <b>${multiplier.toFixed(1)}x</b>`;
+      stats.innerHTML = `SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; PEAK FLOW: <b>${multiplier.toFixed(1)}x</b>`;
       document.getElementById('start-btn').textContent = 'RETRY [R]';
       document.getElementById('overlay').style.display = 'flex';
     }
@@ -473,18 +583,18 @@
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const rawDt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      // Update sparks
+      // Update sparks regardless of hitstop
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.life -= dt;
-        s.vy -= 20 * dt;
-        s.mesh.position.x += s.vx * dt;
-        s.mesh.position.y += s.vy * dt;
-        s.mesh.position.z += s.vz * dt;
-        s.mesh.material.opacity = Math.max(0, s.life / 0.4);
+        s.life -= rawDt;
+        s.vy -= 20 * rawDt;
+        s.mesh.position.x += s.vx * rawDt;
+        s.mesh.position.y += s.vy * rawDt;
+        s.mesh.position.z += s.vz * rawDt;
+        s.mesh.material.opacity = Math.max(0, s.life / 0.38);
         if (s.life <= 0) {
           scene.remove(s.mesh);
           sparks.splice(i, 1);
@@ -492,62 +602,92 @@
       }
 
       if (isPlaying) {
-        speed += dt * 1.1;
+        // Micro hit-stop (30ms freeze on graze) gives physical impact weight
+        if (hitStopTimer > 0) {
+          hitStopTimer -= rawDt;
+          renderer.render(scene, camera);
+          return;
+        }
+
+        const dt = rawDt;
+        speed += dt * 1.12;
         score += speed * dt * multiplier;
         document.getElementById('score').textContent = Math.floor(score);
         document.getElementById('mult').textContent = multiplier.toFixed(1) + 'x';
 
-        // Smooth FOV speed sense
-        const targetFov = 65 + Math.min((speed - 42) * 0.42, 22);
+        // Dynamic FOV + Speed Vignette
+        const speedNorm = Math.min((speed - 42) / 50, 1.0);
+        const targetFov = 64 + speedNorm * 22;
         camera.fov += (targetFov - camera.fov) * 6 * dt;
         camera.updateProjectionMatrix();
+        document.getElementById('speed-vignette').style.opacity = 0.45 + speedNorm * 0.55;
 
-        // Responsive Steering
+        // Tactile Steering with Weight & Grip
         const left = keys['ArrowLeft'] || keys['KeyA'];
         const right = keys['ArrowRight'] || keys['KeyD'];
         const dir = (right ? 1 : 0) - (left ? 1 : 0);
 
-        playerVelX += dir * 78 * dt;
-        playerVelX *= Math.pow(0.0012, dt);
+        playerVelX += dir * 82 * dt;
+        playerVelX *= Math.pow(0.001, dt);
         playerX += playerVelX * dt;
 
         const maxBound = TRACK_WIDTH / 2 - 0.9;
         if (playerX < -maxBound) { playerX = -maxBound; playerVelX = 0; }
         if (playerX > maxBound) { playerX = maxBound; playerVelX = 0; }
 
-        // Hop Physics
+        updateEngineSound(speed, playerVelX / 18, isGrounded, true);
+
+        // Jump & Ground Landing Thud
         if (!isGrounded) {
-          playerVelY -= 38 * dt;
+          playerVelY -= 40 * dt;
           playerY += playerVelY * dt;
-          if (playerY <= 0.65) {
-            playerY = 0.65;
+          if (playerY <= 0.62) {
+            playerY = 0.62;
             playerVelY = 0;
             isGrounded = true;
+            shakeTime = 0.05;
+            playLandThud();
+            emitSparks(playerX, 0.08, 0.3, 0x38bdf8, 6);
           }
         }
 
-        player.position.set(playerX, playerY, 0);
-        player.rotation.z = -playerVelX * 0.048;
-        player.rotation.x = isGrounded ? 0 : playerVelY * 0.025;
-        thruster.scale.setScalar(0.9 + Math.sin(now * 0.04) * 0.2);
+        // Subtle hover vibration when grounded
+        const hoverBob = isGrounded ? Math.sin(now * 0.025) * 0.025 : 0;
+        player.position.set(playerX, playerY + hoverBob, 0);
+        player.rotation.z = -playerVelX * 0.052;
+        player.rotation.x = isGrounded ? -0.03 : playerVelY * 0.026;
+        thruster.scale.setScalar(0.92 + Math.sin(now * 0.045) * 0.22);
+
+        // Anchor Contact Shadow to Road under Ship
+        const heightOffset = Math.max(0, playerY - 0.62);
+        groundShadow.position.set(playerX, 0.01, 0);
+        const shadowScale = Math.max(0.45, 1.0 - heightOffset * 0.16);
+        groundShadow.scale.setScalar(shadowScale);
+        groundShadow.material.opacity = 0.58 * shadowScale;
 
         // Trail update
         for (let i = TRAIL_LEN - 1; i > 0; i--) {
           trail[i].position.x = trail[i - 1].position.x;
           trail[i].position.y = trail[i - 1].position.y;
-          trail[i].position.z = i * 0.3;
+          trail[i].position.z = i * 0.28;
           trail[i].rotation.z = trail[i - 1].rotation.z;
         }
-        trail[0].position.set(playerX, playerY, 1.12);
+        trail[0].position.set(playerX, playerY + hoverBob, 1.12);
         trail[0].rotation.z = player.rotation.z;
 
-        // Scroll track & background pillars
-        gridFloor.position.z += speed * dt;
-        if (gridFloor.position.z > -76) gridFloor.position.z = -100;
-
+        // Scroll Road Strips, Pillars & Wind Streaks
+        for (let i = 0; i < roadStrips.length; i++) {
+          roadStrips[i].position.z += speed * dt;
+          if (roadStrips[i].position.z > 10) roadStrips[i].position.z -= 28 * 8.5;
+        }
         for (let i = 0; i < pillars.length; i++) {
           pillars[i].position.z += speed * dt * 0.85;
-          if (pillars[i].position.z > 20) pillars[i].position.z = -188;
+          if (pillars[i].position.z > 20) pillars[i].position.z = -190;
+        }
+        for (let i = 0; i < windStreaks.length; i++) {
+          windStreaks[i].position.z += speed * dt * 1.65;
+          windStreaks[i].scale.z = 0.7 + speedNorm * 1.3;
+          if (windStreaks[i].position.z > 14) windStreaks[i].position.z = -130;
         }
 
         // Spawn obstacles
@@ -557,7 +697,7 @@
           spawnTimer = Math.max(0.35, 1.0 - (speed - 42) * 0.011);
         }
 
-        // Obstacle collision & Near-Miss Graze
+        // Obstacle collision & Razor Near-Miss Graze
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
           obs.mesh.position.z += speed * dt;
@@ -577,10 +717,11 @@
             multiplier = Math.min(multiplier + 0.5, 10.0);
             const bonus = Math.floor(150 * multiplier);
             score += bonus;
-            shakeTime = 0.06;
-            emitSparks(player.position.x, player.position.y, 0.3, 0x38bdf8, 8);
-            playTone(460 + multiplier * 55, 'sine', 0.12, 0.11);
-            showGraze(`GRAZE +${bonus}`);
+            shakeTime = 0.08;
+            hitStopTimer = 0.028; // Tactile micro-freeze on razor graze
+            emitSparks(player.position.x, player.position.y, 0.3, 0x38bdf8, 12);
+            playGrazeWhoosh(multiplier);
+            showGraze(`CLOSE CALL +${bonus}`);
           }
 
           if (obs.mesh.position.z > 14) {
@@ -590,15 +731,19 @@
         }
       }
 
-      // Smooth camera tracking
+      // Physical Camera Tracking + Turn Roll Lean
       let sx = 0, sy = 0;
       if (shakeTime > 0) {
-        shakeTime -= dt;
-        sx = (Math.random() - 0.5) * 0.35;
-        sy = (Math.random() - 0.5) * 0.35;
+        shakeTime -= rawDt;
+        sx = (Math.random() - 0.5) * 0.36;
+        sy = (Math.random() - 0.5) * 0.36;
       }
-      camera.position.x += (playerX * 0.42 - camera.position.x) * 8 * dt + sx;
-      camera.position.y += (3.4 + (playerY - 0.65) * 0.35 - camera.position.y) * 8 * dt + sy;
+      const targetRoll = -playerVelX * 0.0045;
+      camRoll += (targetRoll - camRoll) * 8 * rawDt;
+      camera.rotation.z = camRoll;
+
+      camera.position.x += (playerX * 0.48 - camera.position.x) * 9 * rawDt + sx;
+      camera.position.y += (3.1 + (playerY - 0.62) * 0.38 - camera.position.y) * 9 * rawDt + sy;
 
       renderer.render(scene, camera);
     }
