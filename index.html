@@ -14,6 +14,7 @@
     }
     canvas { display: block; }
 
+    /* Ultra-clean HUD */
     #hud {
       position: fixed;
       top: 18px;
@@ -27,29 +28,29 @@
       gap: 10px;
     }
     .stat {
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.52);
       border: 2px solid rgba(255, 255, 255, 0.55);
       padding: 10px 18px;
-      border-radius: 16px;
+      border-radius: 18px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
     }
     .label {
       font-size: 11px;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.6px;
       color: #fde047;
       text-transform: uppercase;
       font-weight: 800;
     }
     .value {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 900;
       color: #ffffff;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
     #hearts {
-      font-size: 22px;
+      font-size: 24px;
       letter-spacing: 4px;
       margin-top: 2px;
     }
@@ -63,13 +64,13 @@
       z-index: 15;
     }
     .icon-btn {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.6);
       border: 2px solid rgba(255, 255, 255, 0.55);
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       padding: 8px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
       backdrop-filter: blur(6px);
       transition: transform 0.12s;
@@ -81,7 +82,7 @@
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      width: 300px;
+      width: 280px;
       text-align: center;
       pointer-events: none;
       z-index: 10;
@@ -89,7 +90,7 @@
     #super-track {
       width: 100%;
       height: 12px;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.5);
       border: 2px solid rgba(255, 255, 255, 0.65);
       border-radius: 999px;
       overflow: hidden;
@@ -99,7 +100,7 @@
       width: 0%;
       height: 100%;
       background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8, #4ade80);
-      transition: width 0.1s linear;
+      transition: width 0.12s ease-out;
     }
 
     #pop-banner {
@@ -107,11 +108,11 @@
       top: 22%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.85);
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       letter-spacing: 2px;
       color: #fde047;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
       opacity: 0;
       transition: transform 0.14s ease-out, opacity 0.24s ease-out;
       pointer-events: none;
@@ -122,7 +123,7 @@
     #overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.74), rgba(15, 23, 42, 0.9));
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.68), rgba(15, 23, 42, 0.88));
       backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
@@ -133,7 +134,7 @@
       padding: 20px;
     }
     h1 {
-      font-size: clamp(36px, 6vw, 62px);
+      font-size: clamp(38px, 6.5vw, 66px);
       font-weight: 900;
       letter-spacing: 3px;
       background: linear-gradient(90deg, #fde047, #fb7185, #38bdf8);
@@ -143,27 +144,27 @@
       margin-bottom: 10px;
     }
     .sub {
-      color: #f1f5f9;
-      max-width: 470px;
+      color: #f8fafc;
+      max-width: 440px;
       line-height: 1.55;
-      margin-bottom: 22px;
-      font-size: 16px;
-      font-weight: 500;
+      margin-bottom: 24px;
+      font-size: 17px;
+      font-weight: 600;
     }
     .keys {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
       justify-content: center;
-      margin-bottom: 26px;
+      margin-bottom: 28px;
     }
     .key {
-      background: rgba(255, 255, 255, 0.14);
-      border: 2px solid rgba(255, 255, 255, 0.4);
-      padding: 8px 15px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 9px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
       color: #fff;
     }
     button.play-btn {
@@ -171,18 +172,18 @@
       border: 3px solid #fff;
       color: #0f172a;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 21px;
       letter-spacing: 2px;
-      padding: 15px 42px;
+      padding: 16px 48px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(250, 204, 21, 0.45);
+      box-shadow: 0 8px 28px rgba(250, 204, 21, 0.5);
       transition: transform 0.15s;
     }
-    button.play-btn:hover { transform: scale(1.07); }
+    button.play-btn:hover { transform: scale(1.08); }
     #final-stats {
       margin-bottom: 20px;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       color: #fde047;
       display: none;
@@ -193,48 +194,47 @@
 
   <div id="hud">
     <div class="stat">
-      <div class="label">Stars & Score</div>
+      <div class="label">Score</div>
       <div class="value" id="score">0</div>
     </div>
     <div class="stat" style="text-align:center;">
-      <div class="label">Shield Hearts</div>
+      <div class="label">Hearts</div>
       <div id="hearts">❤️❤️❤️</div>
     </div>
     <div class="stat" style="text-align:right;">
-      <div class="label">Best Record</div>
+      <div class="label">Best</div>
       <div class="value" id="best">0</div>
     </div>
   </div>
 
+  <div id="pop-banner">⭐ +100!</div>
+
   <div id="super-wrap">
-    <div class="label" id="super-label" style="text-shadow:0 2px 6px rgba(0,0,0,0.5);">COLLECT 10 STARS FOR RAINBOW POWER ⭐</div>
+    <div class="label" id="super-label" style="text-shadow:0 2px 6px rgba(0,0,0,0.45);">8 STARS = RAINBOW POWER ⭐</div>
     <div id="super-track"><div id="super-fill"></div></div>
   </div>
 
   <div id="controls-bar">
-    <button class="icon-btn" id="mute-btn" title="Mute / Unmute [M]">🔊 Sound</button>
-    <button class="icon-btn" id="pause-btn" title="Pause / Resume [P]">⏸️ Pause</button>
+    <button class="icon-btn" id="mute-btn">🔊 Sound</button>
+    <button class="icon-btn" id="pause-btn">⏸️ Pause</button>
   </div>
-
-  <div id="pop-banner">⭐ STAR +100!</div>
 
   <div id="overlay">
     <h1 id="title">STAR HOPPER 3D</h1>
     <p class="sub" id="desc">
-      Fly your Sky Rocket! Collect <b>10 Golden Stars ⭐</b> to trigger <b>Rainbow Super-Star Mode</b> and blast right through blocks!
+      Grab <b>Golden Stars ⭐</b>, hop over colorful blocks, and fill your meter for <b>Rainbow Power</b>!
     </p>
     <div id="final-stats"></div>
     <div class="keys">
-      <div class="key"><b>A / D</b> or <b>← / →</b> Steer</div>
-      <div class="key"><b>SPACE / W / ↑</b> Hop</div>
-      <div class="key"><b>P</b> Pause &nbsp;•&nbsp; <b>M</b> Mute</div>
+      <div class="key"><b>← / →</b> or <b>A / D</b> Move</div>
+      <div class="key"><b>SPACE</b> Hop</div>
     </div>
-    <button class="play-btn" id="start-btn">BLAST OFF! 🚀</button>
+    <button class="play-btn" id="start-btn">PLAY 🚀</button>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // --- CHEERFUL WEB AUDIO ENGINE ---
+    // --- SIMPLE CHEERFUL WEB AUDIO ---
     let audioCtx = null;
     let engineOsc = null;
     let engineGain = null;
@@ -251,9 +251,9 @@
         const filter = audioCtx.createBiquadFilter();
 
         engineOsc.type = 'triangle';
-        engineOsc.frequency.value = 72;
+        engineOsc.frequency.value = 68;
         filter.type = 'lowpass';
-        filter.frequency.value = 260;
+        filter.frequency.value = 240;
         engineGain.gain.value = 0.0;
 
         engineOsc.connect(filter);
@@ -263,17 +263,17 @@
       }
     }
 
-    function updateEngineSound(speed, steerAmount, isGrounded, active) {
+    function updateEngineSound(speed, isGrounded, active) {
       if (!audioCtx || !engineGain) return;
       const now = audioCtx.currentTime;
       if (!active || isMuted) {
         engineGain.gain.setTargetAtTime(0.0, now, 0.06);
         return;
       }
-      const ratio = Math.min((speed - 36) / 45, 1.0);
-      const freq = 68 + ratio * 42 + Math.abs(steerAmount) * 10 + (isGrounded ? 0 : 18);
-      engineOsc.frequency.setTargetAtTime(freq, now, 0.05);
-      engineGain.gain.setTargetAtTime(0.045 + ratio * 0.02, now, 0.08);
+      const ratio = Math.min((speed - 32) / 35, 1.0);
+      const freq = 64 + ratio * 36 + (isGrounded ? 0 : 16);
+      engineOsc.frequency.setTargetAtTime(freq, now, 0.06);
+      engineGain.gain.setTargetAtTime(0.032 + ratio * 0.015, now, 0.08);
     }
 
     function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.12, endMult = 1.25) {
@@ -298,19 +298,21 @@
       playTone(note, 'sine', 0.18, 0.14, 1.08);
     }
     function playBoingJump() { playTone(260, 'sine', 0.18, 0.13, 1.85); }
-    function playShieldBonk() { playTone(220, 'triangle', 0.25, 0.18, 0.45); }
+    function playShieldBonk() { playTone(220, 'triangle', 0.25, 0.16, 0.45); }
     function playHeartHeal() {
       playTone(523.25, 'sine', 0.14, 0.14, 1.25);
       setTimeout(() => playTone(783.99, 'sine', 0.2, 0.14, 1.2), 90);
     }
 
-    // --- BRIGHT SKY & RAINBOW CLOUD 3D SCENE ---
+    // --- 3D SUNNY SKY & CLOUDS SCENE ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x60a5fa);
-    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.011);
+    const skyColor = new THREE.Color(0x60a5fa);
+    const fogColor = new THREE.Color(0x7dd3fc);
+    scene.background = skyColor;
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0105);
 
-    const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.1, 180);
-    camera.position.set(0, 3.2, 7.8);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.position.set(0, 3.3, 7.8);
     camera.lookAt(0, 1.0, -16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -318,27 +320,26 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x38bdf8, 1.15));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x38bdf8, 1.2));
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
     sunLight.position.set(10, 22, 14);
     scene.add(sunLight);
 
-    // --- COLORFUL SKY HIGHWAY ---
-    const TRACK_WIDTH = 14;
-    const LANES = [-4.8, -2.4, 0, 2.4, 4.8];
+    // --- 3 WIDE, EASY LANES ---
+    const TRACK_WIDTH = 12.6;
+    const LANES = [-3.8, 0, 3.8];
 
-    const roadDeck = new THREE.Mesh(
-      new THREE.PlaneGeometry(TRACK_WIDTH, 240),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.2 })
-    );
+    const roadDeckMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 });
+    const roadDeck = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_WIDTH, 240), roadDeckMat);
     roadDeck.rotation.x = -Math.PI / 2;
     roadDeck.position.set(0, -0.02, -100);
     scene.add(roadDeck);
 
-    [-3.6, -1.2, 1.2, 3.6].forEach((divX) => {
+    // 2 Clean Lane Divider Lines (separating the 3 wide lanes)
+    [-1.9, 1.9].forEach((divX) => {
       const line = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.1, 240),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })
+        new THREE.PlaneGeometry(0.12, 240),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 })
       );
       line.rotation.x = -Math.PI / 2;
       line.position.set(divX, 0.005, -100);
@@ -347,7 +348,7 @@
 
     const roadStrips = [];
     const stripGeo = new THREE.PlaneGeometry(TRACK_WIDTH - 0.8, 0.28);
-    const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25 });
+    const stripMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 });
     for (let i = 0; i < 28; i++) {
       const s = new THREE.Mesh(stripGeo, stripMat);
       s.rotation.x = -Math.PI / 2;
@@ -356,74 +357,74 @@
       roadStrips.push(s);
     }
 
-    const railGeo = new THREE.BoxGeometry(0.28, 0.48, 240);
+    const railGeo = new THREE.BoxGeometry(0.3, 0.5, 240);
     const leftRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
-    leftRail.position.set(-TRACK_WIDTH / 2, 0.24, -100);
+    leftRail.position.set(-TRACK_WIDTH / 2, 0.25, -100);
     const rightRail = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
-    rightRail.position.set(TRACK_WIDTH / 2, 0.24, -100);
+    rightRail.position.set(TRACK_WIDTH / 2, 0.25, -100);
     scene.add(leftRail, rightRail);
 
-    // Fluffy Floating Clouds
+    // Fluffy Clouds
     const clouds = [];
     const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 26; i++) {
       const cloudGroup = new THREE.Group();
-      const puff1 = new THREE.Mesh(new THREE.SphereGeometry(2.2, 10, 10), cloudMat);
-      const puff2 = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 10), cloudMat);
+      const puff1 = new THREE.Mesh(new THREE.SphereGeometry(2.3, 10, 10), cloudMat);
+      const puff2 = new THREE.Mesh(new THREE.SphereGeometry(1.7, 10, 10), cloudMat);
       puff2.position.set(1.8, -0.3, 0.4);
-      const puff3 = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), cloudMat);
+      const puff3 = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 10), cloudMat);
       puff3.position.set(-1.7, -0.4, -0.3);
       cloudGroup.add(puff1, puff2, puff3);
 
       const side = i % 2 === 0 ? -1 : 1;
       cloudGroup.position.set(
-        side * (TRACK_WIDTH / 2 + 6 + Math.random() * 14),
-        2 + Math.random() * 12,
-        -i * 7.5
+        side * (TRACK_WIDTH / 2 + 5.5 + Math.random() * 14),
+        2 + Math.random() * 11,
+        -i * 8.0
       );
       scene.add(cloudGroup);
       clouds.push(cloudGroup);
     }
 
-    // --- FRIENDLY SKY ROCKET SHIP + GROUND SHADOW + RAINBOW TRAIL ---
+    // --- FRIENDLY ROCKET SHIP + GROUND SHADOW + RAINBOW TRAIL ---
     const player = new THREE.Group();
 
     const rocketBodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.2 });
-    const rocketBody = new THREE.Mesh(new THREE.ConeGeometry(0.56, 2.3, 12), rocketBodyMat);
+    const rocketBody = new THREE.Mesh(new THREE.ConeGeometry(0.58, 2.35, 14), rocketBodyMat);
     rocketBody.rotation.x = -Math.PI / 2;
     player.add(rocketBody);
 
     const noseTip = new THREE.Mesh(
-      new THREE.ConeGeometry(0.28, 0.8, 12),
+      new THREE.ConeGeometry(0.29, 0.82, 14),
       new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25 })
     );
     noseTip.rotation.x = -Math.PI / 2;
-    noseTip.position.set(0, 0, -0.85);
+    noseTip.position.set(0, 0, -0.86);
     player.add(noseTip);
 
     const windowBubble = new THREE.Mesh(
-      new THREE.SphereGeometry(0.26, 12, 12),
+      new THREE.SphereGeometry(0.27, 12, 12),
       new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.4 })
     );
-    windowBubble.position.set(0, 0.26, -0.15);
+    windowBubble.position.set(0, 0.27, -0.15);
     player.add(windowBubble);
 
     const wings = new THREE.Mesh(
-      new THREE.BoxGeometry(1.9, 0.1, 0.62),
+      new THREE.BoxGeometry(1.95, 0.1, 0.64),
       new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
     );
     wings.position.set(0, -0.04, 0.38);
     player.add(wings);
 
     const flame = new THREE.Mesh(
-      new THREE.SphereGeometry(0.28, 12, 12),
+      new THREE.SphereGeometry(0.3, 12, 12),
       new THREE.MeshBasicMaterial({ color: 0xfb923c })
     );
-    flame.position.set(0, 0, 1.15);
+    flame.position.set(0, 0, 1.18);
     player.add(flame);
 
     const superAura = new THREE.Mesh(
-      new THREE.SphereGeometry(1.25, 16, 16),
+      new THREE.SphereGeometry(1.3, 16, 16),
       new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28, wireframe: true })
     );
     superAura.visible = false;
@@ -433,8 +434,8 @@
     scene.add(player);
 
     const groundShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.95, 20),
-      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.42 })
+      new THREE.CircleGeometry(1.0, 20),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.4 })
     );
     groundShadow.rotation.x = -Math.PI / 2;
     groundShadow.position.set(0, 0.01, 0);
@@ -445,7 +446,7 @@
     const trail = [];
     for (let i = 0; i < TRAIL_LEN; i++) {
       const seg = new THREE.Mesh(
-        new THREE.BoxGeometry(0.32 * (1 - i / TRAIL_LEN), 0.08, 0.46),
+        new THREE.BoxGeometry(0.34 * (1 - i / TRAIL_LEN), 0.08, 0.46),
         new THREE.MeshBasicMaterial({
           color: RAINBOW_COLORS[i % RAINBOW_COLORS.length],
           transparent: true,
@@ -456,7 +457,33 @@
       scene.add(seg);
       trail.push(seg);
     }
-    // Confetti & Star Sparks
+    // 5-Pointed 3D Star Geometry
+    function createStarGeometry() {
+      const shape = new THREE.Shape();
+      const outerR = 0.68;
+      const innerR = 0.31;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / 5 - Math.PI / 2;
+        const x = Math.cos(angle) * r;
+        const y = -Math.sin(angle) * r;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.2,
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.04,
+        bevelSegments: 2
+      });
+      geo.center();
+      return geo;
+    }
+    const starMeshGeo = createStarGeometry();
+
+    // Confetti Sparks
     const sparks = [];
     const sparkGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
     function emitConfetti(x, y, z, count = 12) {
@@ -485,31 +512,30 @@
     let isPaused = false;
     let score = 0;
     let starsCollected = 0;
-    let superCharge = 0;
+    let superCharge = 0; // 8 stars triggers Rainbow Power!
     let isSuperStar = false;
     let superTimer = 0;
     let bestScore = Number(localStorage.getItem('star_hopper_3d_best') || 0);
+    let currentWorldIdx = 0;
     let hearts = 3;
     let invulnTimer = 0;
-    let speed = 36;
+    let speed = 32; // Gentle, easy-to-control pace
+    let currentLane = 1; // 0 = Left (-3.8), 1 = Center (0), 2 = Right (+3.8)
     let playerX = 0;
-    let playerVelX = 0;
     let playerY = 0.65;
     let playerVelY = 0;
     let isGrounded = true;
     let jumpBufferTimer = 0;
     let squashTimer = 0;
     let shakeTime = 0;
-    let hitStopTimer = 0;
     let spawnTimer = 0;
-    let starTimer = 0.8;
-    let heartSpawnTimer = 9.0;
+    let starTimer = 0.6;
+    let heartSpawnTimer = 8.0;
     let camRoll = 0;
 
     const obstacles = [];
     const stars = [];
     const heartPickups = [];
-    const keys = {};
 
     document.getElementById('best').textContent = Math.floor(bestScore);
 
@@ -518,17 +544,17 @@
     }
 
     function updateSuperHUD() {
-      const pct = isSuperStar ? (superTimer / 5.5) * 100 : (superCharge / 10) * 100;
+      const pct = isSuperStar ? (superTimer / 6.0) * 100 : (superCharge / 8) * 100;
       document.getElementById('super-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
       document.getElementById('super-label').textContent = isSuperStar
-        ? '🌈 RAINBOW SUPER-STAR POWER ACTIVE! 🌈'
-        : `COLLECT ${10 - superCharge} MORE STARS FOR RAINBOW POWER ⭐`;
+        ? '🌈 RAINBOW SUPER-STAR POWER! 🌈'
+        : `${8 - superCharge} MORE STARS = RAINBOW POWER ⭐`;
     }
 
     function toggleMute() {
       isMuted = !isMuted;
       document.getElementById('mute-btn').textContent = isMuted ? '🔇 Muted' : '🔊 Sound';
-      if (isMuted) updateEngineSound(36, 0, true, false);
+      if (isMuted) updateEngineSound(32, true, false);
     }
 
     function togglePause() {
@@ -536,7 +562,7 @@
       isPaused = !isPaused;
       document.getElementById('pause-btn').textContent = isPaused ? '▶️ Resume' : '⏸️ Pause';
       if (isPaused) {
-        updateEngineSound(36, 0, true, false);
+        updateEngineSound(32, true, false);
         showPop('⏸️ PAUSED', '#ffffff');
       } else {
         lastTime = performance.now();
@@ -553,27 +579,44 @@
       togglePause();
     });
 
+    function moveLeft() {
+      if (currentLane > 0) {
+        currentLane--;
+        playTone(380, 'sine', 0.08, 0.08, 1.15);
+      }
+    }
+    function moveRight() {
+      if (currentLane < 2) {
+        currentLane++;
+        playTone(420, 'sine', 0.08, 0.08, 1.15);
+      }
+    }
+
     window.addEventListener('keydown', (e) => {
-      keys[e.code] = true;
       if (e.code === 'KeyM') toggleMute();
       if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-      if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && isPlaying && !isPaused) {
-        jumpBufferTimer = 0.14;
-      }
-      if (e.code === 'KeyR' && !isPlaying) startGame();
-    });
-    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+      if (isPlaying && !isPaused) {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft();
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight();
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          jumpBufferTimer = 0.16;
+        }
+      } else if (!isPlaying && (e.code === 'KeyR' || e.code === 'Space')) {
+        e.preventDefault();
+        startGame();
+      }
+    });
+
+    // Touch Swipe / Tap controls for tablets & phones
+    let touchStartX = 0;
     window.addEventListener('touchstart', (e) => {
       if (!isPlaying || isPaused) return;
-      const tx = e.touches[0].clientX;
-      if (tx < window.innerWidth * 0.4) keys['ArrowLeft'] = true;
-      else if (tx > window.innerWidth * 0.6) keys['ArrowRight'] = true;
-      else jumpBufferTimer = 0.14;
-    });
-    window.addEventListener('touchend', () => {
-      keys['ArrowLeft'] = false;
-      keys['ArrowRight'] = false;
+      touchStartX = e.touches[0].clientX;
+      if (touchStartX < window.innerWidth * 0.35) moveLeft();
+      else if (touchStartX > window.innerWidth * 0.65) moveRight();
+      else jumpBufferTimer = 0.16;
     });
 
     const popBanner = document.getElementById('pop-banner');
@@ -587,19 +630,41 @@
       popTimer = setTimeout(() => {
         popBanner.style.opacity = '0';
         popBanner.style.transform = 'translate(-50%, -50%) scale(0.85)';
-      }, 560);
+      }, 520);
+    }
+
+    // Gentle Sky World Shifts every 3,500 points
+    const WORLDS = [
+      { sky: 0x60a5fa, fog: 0x7dd3fc, road: 0x1e293b, cloud: 0xffffff },
+      { sky: 0xfb7185, fog: 0xfda4af, road: 0x31102f, cloud: 0xffe4e6 },
+      { sky: 0x312e81, fog: 0x4338ca, road: 0x0f172a, cloud: 0xc7d2fe }
+    ];
+
+    function updateWorldTheme(dt) {
+      const targetIdx = score >= 7000 ? 2 : score >= 3500 ? 1 : 0;
+      if (targetIdx !== currentWorldIdx) {
+        currentWorldIdx = targetIdx;
+        showPop('✨ NEW SKY WORLD! ✨', '#ffffff');
+      }
+      const w = WORLDS[currentWorldIdx];
+      skyColor.lerp(new THREE.Color(w.sky), dt * 1.4);
+      fogColor.lerp(new THREE.Color(w.fog), dt * 1.4);
+      scene.fog.color.copy(fogColor);
+      roadDeckMat.color.lerp(new THREE.Color(w.road), dt * 1.4);
+      cloudMat.color.lerp(new THREE.Color(w.cloud), dt * 1.4);
     }
 
     const BLOCK_COLORS = [0xf43f5e, 0xa855f7, 0xf97316, 0xec4899];
     function spawnWave() {
-      const count = speed > 52 ? 2 : (Math.random() < 0.45 ? 1 : 2);
+      // Never block all 3 lanes — always leave at least 1 or 2 wide open paths!
+      const count = speed > 46 && Math.random() < 0.45 ? 2 : 1;
       const chosen = [...LANES].sort(() => Math.random() - 0.5).slice(0, count);
 
       chosen.forEach((xPos, idx) => {
-        const isJumpable = Math.random() < 0.36;
-        const height = isJumpable ? 1.0 : 3.0;
-        const width = isJumpable ? 2.2 : 1.7;
-        const geo = new THREE.BoxGeometry(width, height, 1.65);
+        const isJumpable = Math.random() < 0.42; // Plenty of fun green hurdles to hop over!
+        const height = isJumpable ? 0.95 : 2.8;
+        const width = isJumpable ? 2.4 : 2.0;
+        const geo = new THREE.BoxGeometry(width, height, 1.6);
 
         const colorHex = isJumpable ? 0x4ade80 : BLOCK_COLORS[(idx + Math.floor(Math.random() * 4)) % BLOCK_COLORS.length];
         const mesh = new THREE.Mesh(
@@ -619,22 +684,22 @@
       });
     }
 
+    const starMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.55,
+      roughness: 0.2,
+      metalness: 0.6
+    });
+
     function spawnStarLine() {
       const laneX = LANES[Math.floor(Math.random() * LANES.length)];
-      const isJumpArc = Math.random() < 0.35;
-      const starGeo = new THREE.OctahedronGeometry(0.55, 0);
-      const starMat = new THREE.MeshStandardMaterial({
-        color: 0xfacc15,
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.45,
-        roughness: 0.2,
-        metalness: 0.6
-      });
+      const isJumpArc = Math.random() < 0.32;
 
       for (let i = 0; i < 3; i++) {
-        const starMesh = new THREE.Mesh(starGeo, starMat);
-        const yPos = isJumpArc ? (i === 1 ? 2.4 : 1.35) : 0.95;
-        starMesh.position.set(laneX, yPos, -145 - i * 4.5);
+        const starMesh = new THREE.Mesh(starMeshGeo, starMat);
+        const yPos = isJumpArc ? (i === 1 ? 2.3 : 1.3) : 0.98;
+        starMesh.position.set(laneX, yPos, -145 - i * 4.8);
         scene.add(starMesh);
         stars.push({ mesh: starMesh });
       }
@@ -644,11 +709,11 @@
       if (hearts >= 3) return;
       const laneX = LANES[Math.floor(Math.random() * LANES.length)];
       const heartMesh = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.62, 1),
+        new THREE.OctahedronGeometry(0.65, 1),
         new THREE.MeshStandardMaterial({
           color: 0xfb7185,
           emissive: 0xf43f5e,
-          emissiveIntensity: 0.5,
+          emissiveIntensity: 0.55,
           roughness: 0.2
         })
       );
@@ -659,7 +724,7 @@
 
     function activateSuperStar() {
       isSuperStar = true;
-      superTimer = 5.5;
+      superTimer = 6.0;
       superCharge = 0;
       superAura.visible = true;
       rocketBodyMat.emissive.setHex(0xfacc15);
@@ -667,7 +732,7 @@
       emitConfetti(player.position.x, player.position.y, 0, 26);
       playTone(523.25, 'triangle', 0.2, 0.16, 1.5);
       setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.16, 1.4), 100);
-      showPop('🌈 RAINBOW SUPER-STAR! 🌈', '#fde047');
+      showPop('🌈 RAINBOW POWER! 🌈', '#fde047');
     }
 
     function startGame() {
@@ -684,19 +749,19 @@
       superAura.visible = false;
       rocketBodyMat.emissive.setHex(0x000000);
       rocketBodyMat.emissiveIntensity = 0;
+      currentWorldIdx = 0;
       hearts = 3;
       invulnTimer = 0;
-      speed = 36;
+      speed = 32;
+      currentLane = 1;
       playerX = 0;
-      playerVelX = 0;
       playerY = 0.65;
       playerVelY = 0;
       isGrounded = true;
       jumpBufferTimer = 0;
-      hitStopTimer = 0;
-      spawnTimer = 0.4;
-      starTimer = 0.6;
-      heartSpawnTimer = 8.0;
+      spawnTimer = 0.5;
+      starTimer = 0.5;
+      heartSpawnTimer = 7.5;
       player.visible = true;
       groundShadow.visible = true;
       trail.forEach(t => { t.visible = true; t.position.set(0, 0.65, 0); });
@@ -717,25 +782,27 @@
     function gameOver() {
       isPlaying = false;
       isPaused = false;
-      shakeTime = 0.38;
-      updateEngineSound(36, 0, true, false);
+      shakeTime = 0.35;
+      updateEngineSound(32, true, false);
       playTone(180, 'triangle', 0.38, 0.22, 0.35);
       emitConfetti(player.position.x, player.position.y, 0, 28);
       player.visible = false;
       groundShadow.visible = false;
       trail.forEach(t => t.visible = false);
 
+      let newRecordText = '';
       if (score > bestScore) {
         bestScore = Math.floor(score);
         localStorage.setItem('star_hopper_3d_best', bestScore);
         document.getElementById('best').textContent = bestScore;
+        newRecordText = '🏆 NEW RECORD! &nbsp;|&nbsp; ';
       }
       document.getElementById('title').textContent = 'GREAT FLIGHT!';
-      document.getElementById('desc').textContent = 'Awesome flying! Press R or tap below to blast off again.';
+      document.getElementById('desc').textContent = 'Press SPACE or tap below to play again!';
       const stats = document.getElementById('final-stats');
       stats.style.display = 'block';
-      stats.innerHTML = `SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; STARS COLLECTED: <b>⭐ ${starsCollected}</b>`;
-      document.getElementById('start-btn').textContent = 'FLY AGAIN! 🚀 [R]';
+      stats.innerHTML = `${newRecordText}SCORE: <b>${Math.floor(score)}</b> &nbsp;|&nbsp; STARS: <b>⭐ ${starsCollected}</b>`;
+      document.getElementById('start-btn').textContent = 'PLAY AGAIN 🚀';
       document.getElementById('overlay').style.display = 'flex';
     }
 
@@ -770,16 +837,12 @@
       }
 
       if (isPlaying) {
-        if (hitStopTimer > 0) {
-          hitStopTimer -= rawDt;
-          renderer.render(scene, camera);
-          return;
-        }
-
         const dt = rawDt;
-        speed = Math.min(68, speed + dt * 0.72);
-        const activeSpeed = isSuperStar ? speed * 1.25 : speed;
-        score += activeSpeed * dt * (isSuperStar ? 1.6 : 0.8);
+        updateWorldTheme(dt);
+
+        speed = Math.min(58, speed + dt * 0.55); // Smooth, friendly speed curve
+        const activeSpeed = isSuperStar ? speed * 1.22 : speed;
+        score += activeSpeed * dt * (isSuperStar ? 1.5 : 0.8);
         document.getElementById('score').textContent = Math.floor(score);
 
         if (isSuperStar) {
@@ -802,47 +865,40 @@
           player.visible = true;
         }
 
-        const left = keys['ArrowLeft'] || keys['KeyA'];
-        const right = keys['ArrowRight'] || keys['KeyD'];
-        const dir = (right ? 1 : 0) - (left ? 1 : 0);
+        // Ultra-smooth magnetic lane glide!
+        const targetX = LANES[currentLane];
+        const prevX = playerX;
+        playerX += (targetX - playerX) * Math.min(1, 16 * dt);
+        const lateralVel = (playerX - prevX) / Math.max(dt, 0.001);
 
-        playerVelX += dir * 84 * dt;
-        playerVelX *= Math.pow(0.001, dt);
-        playerX += playerVelX * dt;
-
-        const maxBound = TRACK_WIDTH / 2 - 0.9;
-        if (playerX < -maxBound) { playerX = -maxBound; playerVelX = 0; }
-        if (playerX > maxBound) { playerX = maxBound; playerVelX = 0; }
-
-        updateEngineSound(activeSpeed, playerVelX / 18, isGrounded, true);
+        updateEngineSound(activeSpeed, isGrounded, true);
 
         if (jumpBufferTimer > 0) {
           jumpBufferTimer -= dt;
           if (isGrounded) {
-            playerVelY = 15.4;
+            playerVelY = 15.6;
             isGrounded = false;
             jumpBufferTimer = 0;
-            squashTimer = 0.16;
+            squashTimer = 0.15;
             playBoingJump();
           }
         }
 
         if (!isGrounded) {
-          playerVelY -= 38 * dt;
+          playerVelY -= 36 * dt;
           playerY += playerVelY * dt;
           if (playerY <= 0.65) {
             playerY = 0.65;
             playerVelY = 0;
             isGrounded = true;
-            squashTimer = 0.16;
-            shakeTime = 0.04;
+            squashTimer = 0.15;
             emitConfetti(playerX, 0.1, 0.3, 6);
           }
         }
 
         if (squashTimer > 0) {
           squashTimer -= dt;
-          const stretch = isGrounded ? 0.85 : 1.18;
+          const stretch = isGrounded ? 0.86 : 1.16;
           player.scale.set(2 - stretch, stretch, 1);
         } else {
           player.scale.set(1, 1, 1);
@@ -850,7 +906,7 @@
 
         const hoverBob = isGrounded ? Math.sin(now * 0.022) * 0.03 : 0;
         player.position.set(playerX, playerY + hoverBob, 0);
-        player.rotation.z = -playerVelX * 0.052;
+        player.rotation.z = -lateralVel * 0.028;
         player.rotation.x = isGrounded ? -0.02 : playerVelY * 0.026;
         flame.scale.setScalar(0.9 + Math.sin(now * 0.045) * 0.25);
 
@@ -858,7 +914,7 @@
         groundShadow.position.set(playerX, 0.01, 0);
         const shadowScale = Math.max(0.45, 1.0 - heightOffset * 0.16);
         groundShadow.scale.setScalar(shadowScale);
-        groundShadow.material.opacity = 0.42 * shadowScale;
+        groundShadow.material.opacity = 0.4 * shadowScale;
 
         for (let i = TRAIL_LEN - 1; i > 0; i--) {
           trail[i].position.x = trail[i - 1].position.x;
@@ -875,33 +931,36 @@
         }
         for (let i = 0; i < clouds.length; i++) {
           clouds[i].position.z += activeSpeed * dt * 0.75;
-          if (clouds[i].position.z > 22) clouds[i].position.z = -190;
+          if (clouds[i].position.z > 22) clouds[i].position.z = -195;
         }
 
+        // Generous spacing between obstacle waves
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnWave();
-          spawnTimer = Math.max(0.55, 1.25 - (speed - 36) * 0.014);
+          spawnTimer = Math.max(0.75, 1.45 - (speed - 32) * 0.015);
         }
 
         starTimer -= dt;
         if (starTimer <= 0) {
           spawnStarLine();
-          starTimer = 2.0 + Math.random() * 1.0;
+          starTimer = 1.9 + Math.random() * 0.9;
         }
 
         heartSpawnTimer -= dt;
         if (heartSpawnTimer <= 0) {
           spawnHeartPickup();
-          heartSpawnTimer = 11.0 + Math.random() * 4.0;
+          heartSpawnTimer = 10.0 + Math.random() * 4.0;
         }
 
+        // Collect Stars (Gentle magnetic pull + Super-Star full magnet)
         for (let i = stars.length - 1; i >= 0; i--) {
           const st = stars[i];
           st.mesh.position.z += activeSpeed * dt;
           st.mesh.rotation.y += dt * 4.5;
 
-          if (isSuperStar && st.mesh.position.z > -28) {
+          const pullRange = isSuperStar ? -32 : -11;
+          if (st.mesh.position.z > pullRange && (isSuperStar || Math.abs(player.position.x - st.mesh.position.x) < 2.2)) {
             st.mesh.position.x += (player.position.x - st.mesh.position.x) * 8 * dt;
             st.mesh.position.y += (player.position.y - st.mesh.position.y) * 8 * dt;
           }
@@ -910,7 +969,7 @@
           const dy = Math.abs(player.position.y - st.mesh.position.y);
           const dz = Math.abs(player.position.z - st.mesh.position.z);
 
-          if (dz < 1.45 && dx < 1.3 && dy < 1.4) {
+          if (dz < 1.6 && dx < 1.5 && dy < 1.6) {
             starsCollected++;
             score += 100;
             playStarChime();
@@ -918,14 +977,14 @@
 
             if (!isSuperStar) {
               superCharge++;
-              if (superCharge >= 10) {
+              if (superCharge >= 8) {
                 activateSuperStar();
               } else {
-                showPop('⭐ STAR +100!', '#fde047');
+                showPop('⭐ +100!', '#fde047');
                 updateSuperHUD();
               }
             } else {
-              showPop('🌈 SUPER STAR +100!', '#fde047');
+              showPop('🌈 +100!', '#fde047');
             }
 
             scene.remove(st.mesh);
@@ -939,6 +998,7 @@
           }
         }
 
+        // Collect Heart Pickups
         for (let i = heartPickups.length - 1; i >= 0; i--) {
           const hp = heartPickups[i];
           hp.mesh.position.z += activeSpeed * dt;
@@ -948,13 +1008,13 @@
           const dy = Math.abs(player.position.y - hp.mesh.position.y);
           const dz = Math.abs(player.position.z - hp.mesh.position.z);
 
-          if (dz < 1.45 && dx < 1.35 && dy < 1.4) {
+          if (dz < 1.6 && dx < 1.5 && dy < 1.6) {
             if (hearts < 3) {
               hearts++;
               updateHeartsHUD();
               playHeartHeal();
               emitConfetti(hp.mesh.position.x, hp.mesh.position.y, hp.mesh.position.z, 16);
-              showPop('💖 EXTRA HEART!', '#fb7185');
+              showPop('💖 +1 HEART!', '#fb7185');
             }
             scene.remove(hp.mesh);
             heartPickups.splice(i, 1);
@@ -967,22 +1027,23 @@
           }
         }
 
+        // Obstacles (Forgiving hitboxes so close calls feel awesome!)
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
           obs.mesh.position.z += activeSpeed * dt;
 
           const dx = Math.abs(player.position.x - obs.mesh.position.x);
           const dz = Math.abs(player.position.z - obs.mesh.position.z);
-          const hitX = obs.width * 0.5 + 0.4;
-          const hitZ = 1.1;
+          const hitX = obs.width * 0.42; // Forgiving inner hitbox
+          const hitZ = 0.95;
 
-          if (dz < hitZ && dx < hitX && (player.position.y - 0.45) < obs.height) {
+          if (dz < hitZ && dx < hitX && (player.position.y - 0.52) < obs.height) {
             if (isSuperStar) {
               score += 200;
-              shakeTime = 0.1;
+              shakeTime = 0.08;
               playTone(680, 'triangle', 0.14, 0.14, 1.4);
               emitConfetti(obs.mesh.position.x, 1.2, obs.mesh.position.z, 20);
-              showPop('💥 RAINBOW SMASH +200!', '#fde047');
+              showPop('💥 SMASH +200!', '#fde047');
               scene.remove(obs.mesh);
               obstacles.splice(i, 1);
               continue;
@@ -991,7 +1052,7 @@
             if (invulnTimer <= 0) {
               hearts--;
               updateHeartsHUD();
-              shakeTime = 0.25;
+              shakeTime = 0.22;
               playShieldBonk();
               emitConfetti(obs.mesh.position.x, 1.2, obs.mesh.position.z, 18);
               scene.remove(obs.mesh);
@@ -1001,21 +1062,19 @@
                 gameOver();
                 break;
               } else {
-                invulnTimer = 1.5;
-                showPop('🛡️ SHIELD BOUNCE!', '#fb7185');
+                invulnTimer = 1.6;
+                showPop('🛡️ BOUNCE!', '#fb7185');
                 continue;
               }
             }
           }
 
-          if (!obs.grazed && obs.mesh.position.z > 0.35 && dz < 2.2 && dx < hitX + 1.15) {
+          if (!obs.grazed && obs.mesh.position.z > 0.35 && dz < 2.2 && dx < obs.width * 0.5 + 1.35) {
             obs.grazed = true;
             score += 150;
-            shakeTime = 0.06;
-            hitStopTimer = 0.022;
-            emitConfetti(player.position.x, player.position.y, 0.3, 10);
-            playTone(660, 'sine', 0.14, 0.12, 1.35);
-            showPop('WOAH! CLOSE +150!', '#38bdf8');
+            emitConfetti(player.position.x, player.position.y, 0.3, 8);
+            playTone(660, 'sine', 0.12, 0.1, 1.3);
+            showPop('NICE DODGE +150!', '#38bdf8');
           }
 
           if (obs.mesh.position.z > 14) {
@@ -1028,15 +1087,15 @@
       let sx = 0, sy = 0;
       if (shakeTime > 0) {
         shakeTime -= rawDt;
-        sx = (Math.random() - 0.5) * 0.32;
-        sy = (Math.random() - 0.5) * 0.32;
+        sx = (Math.random() - 0.5) * 0.28;
+        sy = (Math.random() - 0.5) * 0.28;
       }
-      const targetRoll = -playerVelX * 0.0042;
+      const targetRoll = -playerX * 0.015;
       camRoll += (targetRoll - camRoll) * 8 * rawDt;
       camera.rotation.z = camRoll;
 
-      camera.position.x += (playerX * 0.48 - camera.position.x) * 9 * rawDt + sx;
-      camera.position.y += (3.2 + (playerY - 0.65) * 0.38 - camera.position.y) * 9 * rawDt + sy;
+      camera.position.x += (playerX * 0.42 - camera.position.x) * 9 * rawDt + sx;
+      camera.position.y += (3.3 + (playerY - 0.65) * 0.35 - camera.position.y) * 9 * rawDt + sy;
 
       renderer.render(scene, camera);
     }
